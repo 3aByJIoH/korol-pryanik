@@ -4,26 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Королевский Пряник - пряники на заказ в Майкопе</title>
-<meta name="description" content="Пряники ручной росписи на заказ в Майкопе: корпоративные с логотипом, подарки гостям на свадьбу, юбилей и день рождения, наборы к праздникам, мастерклассы. Заказ от 10 штук.">
+<title>Королевский Пряник - пряники ручной росписи на заказ в Майкопе</title>
+<meta name="description" content="Пряники ручной росписи на заказ в Майкопе: новогодние наборы, пряники для торта, корпоративные с логотипом, подарки гостям, мастерклассы. Более 10 лет на рынке.">
 <link rel="canonical" href="https://korolprian.ru/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://korolprian.ru/">
-<meta property="og:title" content="Королевский Пряник - пряники на заказ в Майкопе">
-<meta property="og:description" content="Корпоративные пряники с логотипом, подарки гостям, наборы к праздникам. Заказ от 10 штук.">
-<meta property="og:image" content="https://korolprian.ru/img/logo.jpg">
-<script>/* оформление ставим до отрисовки, чтобы не мигал классический вариант */
-try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("kp-theme");if(t&&t!=="classic")document.documentElement.dataset.theme=t;var f=new URLSearchParams(location.search).get("font")||localStorage.getItem("kp-font");if(f)document.documentElement.dataset.font=f}catch(e){}</script>
+<meta property="og:title" content="Королевский Пряник - пряники ручной росписи на заказ в Майкопе">
+<meta property="og:description" content="Новогодние наборы, пряники для торта, корпоративные с вашим логотипом и подарки гостям. Более 10 лет в Майкопе.">
+<meta property="og:image" content="https://korolprian.ru/img/ny/nabory-2.jpg">
+<script>
+try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorage.getItem("kp-theme");if(t&&t!=="classic")document.documentElement.dataset.theme=t;var f=q.get("font")||localStorage.getItem("kp-font");if(f)document.documentElement.dataset.font=f}catch(e){}
+</script>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Prata&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@500&family=Kurale&family=Lobster&family=Golos+Text:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#"><img class="crown" src="img/crown.png" alt="" width="34" height="33"><span data-brand></span></a>
-  <a class="btn btn-sm" data-wa-general href="#">Написать</a>
+  <a class="logo" href="#"><img class="crown" src="img/crown.png" alt="" width="30" height="29"><span data-brand></span></a>
+  <nav class="nav" aria-label="Разделы сайта">
+    <a href="#works">Каталог</a>
+    <a href="#steps">Как заказать</a>
+    <a href="#terms">Условия</a>
+    <a href="#about">О мастерской</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+  <a class="btn btn-sm wa" data-wa-general href="#">WhatsApp</a>
 </header>
 
 <main>
@@ -32,50 +40,88 @@ try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getIte
       <p class="hero-note" data-hero="kicker"></p>
       <h1 data-hero="title"></h1>
       <p class="lead" data-hero="text"></p>
-      <a class="btn" href="#works" data-hero="cta"></a>
+      <div class="hero-actions">
+        <a class="btn" href="#works" data-hero="cta"></a>
+        <a class="btn btn-ghost" data-wa-general href="#">Написать в WhatsApp</a>
+      </div>
     </div>
-    <div class="pryanik" role="img" aria-label="Логотип «Королевский Пряник», пряничная мастерская">
-      <img class="pryanik-logo" src="img/logo.jpg" alt="" width="560" height="560">
+    <div class="hero-mosaic" aria-label="Примеры пряников ручной росписи">
+      <figure class="hm-main" data-zoom-src="img/ny/nabory-2.jpg" data-zoom-cap="Новогодний подарочный набор">
+        <img src="img/ny/nabory-2.jpg" alt="Подарочный набор пряников с красным бантом" width="600" height="750">
+      </figure>
+      <figure class="hm-side" data-zoom-src="img/ny/rospis-2.jpg" data-zoom-cap="Пряничные домики ручной росписи">
+        <img src="img/ny/rospis-2.jpg" alt="Белые пряничные домики с золотым декором" width="400" height="500">
+      </figure>
+      <figure class="hm-side" data-zoom-src="img/ny/rospis-3.jpg" data-zoom-cap="Новогодние ёлочки на палочках">
+        <img src="img/ny/rospis-3.jpg" alt="Пряничные ёлочки на палочках" width="400" height="500">
+      </figure>
     </div>
   </section>
 
+  <section class="trust" aria-label="Преимущества мастерской">
+    <ul class="trust-list">
+      <li><b>10+ лет</b><span>работаем в Майкопе</span></li>
+      <li><b>Натуральный состав</b><span>мёд, сливочное масло, специи</span></li>
+      <li><b>От 1 набора до 1 000 шт</b><span>под ваш повод и дату</span></li>
+      <li><b>Чек или договор ИП</b><span>для частных и компаний</span></li>
+    </ul>
+  </section>
+
   <section id="works" class="works">
-    <h2>Что можно заказать</h2>
-    <p class="cats-hint">Выберите, что вам нужно:</p>
+    <div class="works-head">
+      <h2>Что можно заказать</h2>
+      <p class="cats-hint">Выберите повод, а внутри можно увеличить любое фото:</p>
+    </div>
     <div class="chips" role="tablist" data-chips></div>
     <div class="occasion-head">
       <p class="occ-lead" data-occ-lead></p>
       <span class="occ-from" data-occ-from></span>
     </div>
+    <div class="subchips" data-subchips hidden></div>
+    <div class="direct-cta" data-direct-cta hidden></div>
     <div class="grid" data-grid></div>
-    <button class="btn btn-ghost wide" data-own>Хочу по своей идее</button>
+    <div class="custom-banner">
+      <div>
+        <b>Не нашли нужный вариант?</b>
+        <p>Пришлите фото, идею или логотип, сделаю пряники под ваш запрос.</p>
+      </div>
+      <button class="btn" type="button" data-own>Прислать свой вариант</button>
+    </div>
     <div class="extras">
       <h3>Дополнительно</h3>
       <ul data-extras></ul>
     </div>
   </section>
 
-  <section class="steps">
+  <section class="steps" id="steps">
     <h2>Как заказать</h2>
     <ol data-steps></ol>
   </section>
 
-  <section class="terms">
+  <section class="terms" id="terms">
     <h2>Как получить заказ</h2>
     <dl data-terms></dl>
     <div class="ingredients" data-ingredients></div>
   </section>
 
-  <section class="about">
-    <div class="about-photo" aria-hidden="true"><img src="img/crown.png" alt="" width="128" height="125"></div>
-    <div>
+  <section class="about" id="about">
+    <div class="about-photo"><img src="img/logo.jpg" alt="Логотип Королевский Пряник" width="220" height="220"></div>
+    <div class="about-body">
       <h2 data-about="title"></h2>
       <p data-about="text"></p>
+      <a class="about-vk" data-vk-link href="#" target="_blank" rel="noopener">Больше свежих работ в группе ВКонтакте →</a>
     </div>
+  </section>
+
+  <section class="reviews" id="reviews" data-reviews-sec hidden>
+    <h2>Отзывы</h2>
+    <p class="reviews-hint">Нажмите на отзыв, чтобы открыть его крупнее</p>
+    <div class="reviews-strip" data-reviews></div>
   </section>
 
   <section class="contacts" id="contacts">
     <h2>Написать мне</h2>
+    <p class="contacts-sub">Отвечаю лично. Напишите в удобный мессенджер, помогу выбрать вариант и посчитаю стоимость.</p>
     <div class="contact-btns" data-contacts></div>
     <p class="contact-line"><a data-phone href="#"></a></p>
     <p class="muted"><span data-address></span> · частная мастерская, работаю под заказ</p>
@@ -87,45 +133,61 @@ try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getIte
   <a href="politika.html">Политика конфиденциальности</a>
 </footer>
 
-<!-- Окно «Хочу похожее» -->
+<!-- Окно заказа -->
 <div class="modal" data-modal hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title">
     <button class="close" data-close aria-label="Закрыть">×</button>
-    <p class="kicker" data-m-occ></p>
-    <h3 id="m-title" data-m-title></h3>
-    <p class="m-sub" data-m-sub hidden></p>
+    <div class="m-head">
+      <div class="m-thumb" data-m-pic hidden></div>
+      <div class="m-head-text">
+        <p class="kicker" data-m-occ></p>
+        <h3 id="m-title" data-m-title></h3>
+        <p class="m-sub" data-m-sub hidden></p>
+      </div>
+    </div>
     <form data-form>
       <div class="cfg" data-config hidden></div>
+      <fieldset class="opt-checks" data-opts hidden>
+        <legend>Дополнительно к заказу</legend>
+        <div class="checks-row" data-checks-row></div>
+      </fieldset>
       <fieldset data-design hidden>
         <legend>Рисунок</legend>
-        <label class="radio"><input type="radio" name="design" value="подберите готовую картинку и добавьте надпись" checked><span>Подберите готовую картинку<small>соберу простой макет: картинка и ваш текст</small></span></label>
-        <label class="radio"><input type="radio" name="design" value="у меня свой макет, картинка или логотип (пришлю в этом чате)"><span>У меня свой макет, картинка или логотип<small>пришлёте в чате</small></span></label>
-        <label class="radio"><input type="radio" name="design" value="только надпись, без картинки"><span>Только надпись<small>текст напишите ниже</small></span></label>
+        <div data-design-list></div>
       </fieldset>
-      <label>Сколько штук
-        <input type="number" name="qty" min="1" inputmode="numeric" placeholder="например, 30">
-      </label>
-      <label>На когда
-        <input type="date" name="date">
-      </label>
+      <div class="form-row">
+        <label>Сколько штук
+          <input type="number" name="qty" min="1" inputmode="numeric" placeholder="например, 20">
+        </label>
+        <label>На когда
+          <input type="date" name="date">
+        </label>
+      </div>
       <label data-size>Размер и форма
         <input type="text" name="size" placeholder="например, сердце 7 см">
       </label>
-      <label>Надпись или пожелания <span class="muted">(необязательно)</span>
-        <textarea name="note" rows="2" placeholder="дата, имена, цвета…"></textarea>
+      <label>Пожелания <span class="muted">(необязательно)</span>
+        <textarea name="note" rows="2" placeholder="надпись, цвета, какие фигурки нужны…"></textarea>
       </label>
       <div class="estimate" data-estimate hidden></div>
-      <button class="btn wide" type="submit" data-send-wa>Отправить в WhatsApp</button>
+      <button class="btn wa wide" type="submit" data-send-wa>Отправить в WhatsApp</button>
       <div class="alt" data-alt></div>
       <p class="muted small">Сайт ничего не сохраняет, заявка уходит сообщением из вашего мессенджера.</p>
     </form>
   </div>
 </div>
 
+<!-- Просмотр фото на весь экран (лайтбокс) -->
+<div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+  <button class="lb-close" type="button" data-lb-close aria-label="Закрыть">×</button>
+  <img data-lb-img src="" alt="">
+  <p class="lb-cap" data-lb-cap></p>
+</div>
+
 <div class="toast" data-toast hidden></div>
 
-<!-- Демо: переключатель вариантов оформления -->
-<div class="themer" data-themer>
+<!-- Переключатель тем доступен только по ?demo=1 -->
+<div class="themer" data-themer hidden>
   <button class="themer-btn" type="button" data-themer-toggle aria-expanded="false" aria-controls="themer-panel">
     <span class="themer-dot" aria-hidden="true"></span><span data-themer-label>Оформление</span>
   </button>
@@ -142,7 +204,7 @@ try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getIte
   <div><button class="btn btn-sm btn-ghost" data-cookie-no>Только необходимые</button><button class="btn btn-sm" data-cookie-yes>Разрешить</button></div>
 </div>
 
-<script src="data.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="data.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>

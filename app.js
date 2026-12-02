@@ -19,12 +19,37 @@
   function cookieInit() {
     let v = null; try { v = localStorage.getItem("kp-cookie"); } catch (e) {}
     if (v === "yes") return loadMetrika();
-    if (v === "no" || !S.metrika) return; // без счётчика баннер не нужен
+    if (v === "no" || !S.metrika) return;
     const box = $("[data-cookie]"); box.hidden = false;
     const set = (val) => { try { localStorage.setItem("kp-cookie", val); } catch (e) {} box.hidden = true; if (val === "yes") loadMetrika(); };
     $("[data-cookie-yes]").onclick = () => set("yes");
     $("[data-cookie-no]").onclick = () => set("no");
   }
+
+  // ---------- Лайтбокс (увеличение фото на весь экран) ----------
+  const lb = $("[data-lightbox]"), lbImg = $("[data-lb-img]"), lbCap = $("[data-lb-cap]");
+  function openLightbox(imgSrc, caption) {
+    lbImg.src = imgSrc;
+    lbImg.alt = caption || "";
+    lbCap.textContent = caption || "";
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+    goal("photo_zoom");
+  }
+  function closeLightbox() {
+    lb.hidden = true;
+    lbImg.src = "";
+    if (modal.hidden) document.body.style.overflow = "";
+  }
+  $("[data-lb-close]").onclick = closeLightbox;
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+  const mosaic = $(".hero-mosaic");
+  if (mosaic) mosaic.addEventListener("click", (e) => {
+    const z = e.target.closest("[data-zoom-src]");
+    if (z) openLightbox(z.dataset.zoomSrc, z.dataset.zoomCap);
+  });
+  const vkLink = $("[data-vk-link]");
+  if (vkLink && S.contacts.vk) vkLink.href = S.contacts.vk;
 
   // ---------- Заглушки-картинки, пока нет фото ----------
   const SHAPES = {
@@ -58,45 +83,90 @@
   $$("[data-about]").forEach((el) => (el.textContent = S.about[el.dataset.about]));
   $("[data-steps]").innerHTML = S.steps.map((s) => `<li><b>${s.t}</b><span>${s.d}</span></li>`).join("");
 
-  // ---------- Поводы и работы ----------
-  let current = S.occasions[0];
+  // ---------- Отзывы (скриншоты) ----------
+  const revList = S.reviews || [];
+  if (revList.length) {
+    $("[data-reviews-sec]").hidden = false;
+    $("[data-reviews]").innerHTML = revList.map((r, i) => {
+      const imgSrc = typeof r === "string" ? r : r.img;
+      const cap = typeof r === "string" ? `Отзыв #${i + 1}` : (r.cap || `Отзыв #${i + 1}`);
+      return `<div class="review-item" data-zoom-src="${imgSrc}" data-zoom-cap="${cap}"><img src="${imgSrc}" alt="${cap}" loading="lazy"></div>`;
+    }).join("");
+    $("[data-reviews]").addEventListener("click", (e) => {
+      const it = e.target.closest("[data-zoom-src]");
+      if (it) openLightbox(it.dataset.zoomSrc, it.dataset.zoomCap);
+    });
+  }
+
+  // ---------- Поводы, подкатегории и работы (с поддержкой архива archived: true) ----------
+  const activeOccasions = (S.occasions || []).filter((o) => !o.archived);
+  let current = activeOccasions[0];
+  let currentSub = "all";
   const chips = $("[data-chips]");
-  // Категории — плитки: значок, название, цена «от»
-  const CAT_ICON = { holidays: ["ball", "#fbe9ef", "#c45a7b"], cake: ["circle", "#fdf0f3", "#c97a92"], logo: ["rect", "#eef0f4", "#45506b"],
+  const subchips = $("[data-subchips]");
+  const directCta = $("[data-direct-cta]");
+
+  const CAT_ICON = { ny: ["ball", "#e9f3f0", "#1F3B32"], holidays: ["ball", "#fbe9ef", "#c45a7b"], cake: ["circle", "#fdf0f3", "#c97a92"], logo: ["rect", "#eef0f4", "#45506b"],
     wedding: ["heart", "#f6e7e1", "#c9a27a"], "3d": ["house", "#f3e3cc", "#9b6a3c"], guests: ["circle", "#fff7ea", "#c98a3a"],
     selfpaint: ["egg", "#eef2ea", "#8aa07a"], coloring: ["rect", "#ffffff", "#c98a3a"], mk: ["tree", "#e6f0e3", "#4f7a45"] };
   const catIcon = (id) => { const c = CAT_ICON[id] || ["circle", "#fbf3e6", "#c98a3a"]; return placeholder({ shape: c[0], c: [c[1], c[2]] }); };
-  // Превью категории: o.cover или первое фото товара; нет фото, рисованный пряник
-  const catCover = (o) => o.cover || ((o.products || []).find((x) => x.img) || {}).img;
+  const catCover = (o) => o.cover || ((o.products || o.works || []).find((x) => x.img) || {}).img;
   const catPic = (o) => { const c = catCover(o); const ic = CAT_ICON[o.id] || ["circle", "#fbf3e6", "#c98a3a"];
     return c ? `<img src="${c}" alt="" loading="lazy">` : `<span class="cat-draw" style="background:${ic[1]}">${catIcon(o.id)}</span>`; };
-  chips.innerHTML = S.occasions.map((o) => `<button class="chip cat" role="tab" data-id="${o.id}">
-      <span class="cat-pic" aria-hidden="true">${catPic(o)}</span><span class="cat-t">${o.title}</span><span class="cat-p">${o.from}</span></button>`).join("") +
-    (S.custom ? `<button class="chip cat chip-custom" type="button" data-custom>
-      <span class="cat-pic cat-pen" aria-hidden="true">✎</span><span class="cat-t">${S.custom.title}</span><span class="cat-p">напишите мне</span></button>` : "");
-  // «Своя идея»: сразу в WhatsApp, без списка работ
+
+  chips.innerHTML = activeOccasions.map((o) => `<button class="chip cat" role="tab" data-id="${o.id}">
+      <span class="cat-pic" aria-hidden="true">${catPic(o)}</span><span class="cat-meta"><span class="cat-t">${o.title}</span><span class="cat-p">${o.from}</span></span></button>`).join("");
+
   function writeCustom() {
     const lines = [`Здравствуйте, ${S.master}! Пишу с сайта.`, S.custom.text];
     if (src) lines.push(`(Откуда узнали: ${SRC_NAMES[src] || src})`);
     goal("custom_wa");
-    window.open(`https://wa.me/${S.contacts.whatsapp}?text=` + encodeURIComponent(lines.join(String.fromCharCode(10))), "_blank", "noopener");
+    window.open(`https://wa.me/${S.contacts.whatsapp}?text=` + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
   }
+
   const fmtP = (n) => n.toLocaleString("ru-RU");
-  // Цена null = «по запросу»: в минимуме не участвует
   const minPrice = (p) => { const a = p.shapes.flatMap((x) => x.sizes.map((z) => z.p)).filter((v) => v != null); return a.length ? Math.min(...a) : null; };
   const minOf = (p) => p.noMin ? 0 : (p.min || (p.unit === "за штуку" ? S.minOrder || 0 : 0));
-  const fromText = (p) => { const m = minPrice(p); return m == null ? "цена по запросу" : `от ${fmtP(m)} ₽ <small>${p.unit}${minOf(p) ? `, заказ от ${minOf(p)} шт` : ""}</small>`; };
-  function show(id) {
-    current = S.occasions.find((o) => o.id === id) || S.occasions[0];
-    $$(".chip", chips).forEach((c) => c.setAttribute("aria-selected", c.dataset.id === current.id));
-    $("[data-occ-lead]").textContent = current.lead;
-    $("[data-occ-from]").textContent = current.from;
+  const fromText = (p) => { const m = minPrice(p); return m == null ? "цена уточняется" : `от ${fmtP(m)} ₽ <small>${p.unit}${minOf(p) ? `, заказ от ${minOf(p)} шт` : ""}</small>`; };
+
+  function renderSubchips() {
+    if (!current.subcats || !current.subcats.length) {
+      subchips.hidden = true;
+      subchips.innerHTML = "";
+      return;
+    }
+    subchips.hidden = false;
+    const allCount = (current.products || []).length;
+    subchips.innerHTML =
+      current.subcats.map((sc) => {
+        const cnt = (current.products || []).filter((p) => p.sub === sc.id).length;
+        return `<button type="button" class="subchip" data-sub="${sc.id}" aria-selected="${currentSub === sc.id}">${sc.name} (${cnt})</button>`;
+      }).join("") +
+      `<button type="button" class="subchip" data-sub="all" aria-selected="${currentSub === "all"}">Все (${allCount})</button>`;
+  }
+
+  function renderGrid() {
     const grid = $("[data-grid]");
     grid.classList.remove("swap"); void grid.offsetWidth; if (show.ready) grid.classList.add("swap"); show.ready = true;
-    if (current.products) { // новая схема: товар -> настройка в окне
-      grid.innerHTML = current.products.map((p, i) => `
-      <article class="card prod-card" style="--i:${i}">
-        <div class="pic">${p.img ? `<img src="${p.img}" alt="${p.title}" loading="lazy">` : placeholder(p)}</div>
+
+    if (current.directOrder) {
+      directCta.hidden = false;
+      directCta.innerHTML = `<button type="button" class="btn" data-direct-open>${current.directOrder.btnText}</button>`;
+    } else {
+      directCta.hidden = true;
+      directCta.innerHTML = "";
+    }
+
+    if (current.products) {
+      const items = currentSub === "all"
+        ? current.products.map((p, i) => ({ p, i }))
+        : current.products.map((p, i) => ({ p, i })).filter((x) => x.p.sub === currentSub);
+
+      grid.innerHTML = items.map(({ p, i }, idx) => `
+      <article class="card prod-card" style="--i:${idx}">
+        <div class="pic ${p.img ? "zoomable" : ""}" ${p.img ? `data-zoom-src="${p.img}" data-zoom-cap="${p.title}"` : ""}>
+          ${p.img ? `<img src="${p.img}" alt="${p.title}" loading="lazy"><span class="zoom-badge" aria-hidden="true">🔍</span>` : placeholder(p)}
+        </div>
         <div class="body"><h3>${p.title}</h3><p class="prod-desc">${p.desc}</p>
           ${p.shapes.length > 1 ? `<p class="prod-opts">Формы: ${p.shapes.map((x) => x.name.toLowerCase()).join(", ")}</p>` : ""}
           <p class="base-from">${fromText(p)}</p>
@@ -104,25 +174,61 @@
       </article>`).join("");
       return;
     }
-    grid.innerHTML = current.works.map((w, i) => `
+
+    grid.innerHTML = (current.works || []).map((w, i) => `
       <article class="card" style="--i:${i}">
-        <div class="pic">${w.img ? `<img src="${w.img}" alt="${w.title}" loading="lazy">` : placeholder(w)}</div>
+        <div class="pic ${w.img ? "zoomable" : ""}" ${w.img ? `data-zoom-src="${w.img}" data-zoom-cap="${w.title}"` : ""}>
+          ${w.img ? `<img src="${w.img}" alt="${w.title}" loading="lazy"><span class="zoom-badge" aria-hidden="true">🔍</span>` : placeholder(w)}
+        </div>
         <div class="body"><h3>${w.title}</h3>
           <button class="btn" data-want="${i}">${current.mk ? "Записаться" : "Хочу похожее"}</button></div>
       </article>`).join("");
   }
-  chips.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b && b.hasAttribute("data-custom")) { writeCustom(); return; } if (b) { show(b.dataset.id); goal("occasion_" + b.dataset.id);
-    if (window.innerWidth < 760) $(".occasion-head").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+
+  function show(id) {
+    current = activeOccasions.find((o) => o.id === id) || activeOccasions[0];
+    currentSub = current.defaultSub || "all";
+    $$(".chip", chips).forEach((c) => c.setAttribute("aria-selected", c.dataset.id === current.id));
+    $("[data-occ-lead]").textContent = current.lead;
+    $("[data-occ-from]").textContent = current.from;
+    renderSubchips();
+    renderGrid();
+  }
+
+  chips.addEventListener("click", (e) => {
+    const b = e.target.closest(".chip");
+    if (b && b.hasAttribute("data-custom")) { writeCustom(); return; }
+    if (b) {
+      show(b.dataset.id); goal("occasion_" + b.dataset.id);
+      if (window.innerWidth < 760) $(".occasion-head").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  subchips.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sub]"); if (!b) return;
+    currentSub = b.dataset.sub;
+    renderSubchips();
+    renderGrid();
+  });
+  directCta.addEventListener("click", (e) => {
+    if (e.target.closest("[data-direct-open]") && current.directOrder) {
+      open({ title: current.directOrder.title, desc: current.directOrder.desc, defaultStick: !!current.directOrder.defaultStick }, null, false);
+    }
+  });
   $("[data-grid]").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-want]"); if (b) return open(current.works[+b.dataset.want]);
+    const z = e.target.closest("[data-zoom-src]");
+    if (z) { openLightbox(z.dataset.zoomSrc, z.dataset.zoomCap); return; }
+    const b = e.target.closest("[data-want]"); if (b) return open(current.works[+b.dataset.want], null, false);
     const k = e.target.closest("[data-prod]"); if (k) open(current.products[+k.dataset.prod], null, true);
   });
   $("[data-own]").onclick = () => (S.custom ? writeCustom() : open(null));
-  $("[data-extras]").addEventListener("click", (e) => { const b = e.target.closest("[data-extra]"); if (b) open(null, S.extras[+b.dataset.extra].t); });
+  $("[data-extras]").addEventListener("click", (e) => { const b = e.target.closest("[data-extra]"); if (b) open(null, S.extras[+b.dataset.extra].t, false); });
   show(current.id);
 
-  // ---------- Варианты оформления (демо) ----------
-  const SW = { // цвета кружков в переключателе: фон, глазурь, тесто
+  // ---------- Варианты оформления (показываются только по ?demo=1) ----------
+  const isDemo = new URLSearchParams(location.search).get("demo") === "1";
+  const themerWrap = $("[data-themer]");
+  if (themerWrap) themerWrap.hidden = !isDemo;
+  const SW = {
     classic: ["#FFFCF8", "#FFF8F0", "#B9773A"], school: ["#FFFCF9", "#FBE3D3", "#C2562C"], ny: ["#FBFDFF", "#FFFFFF", "#1F3B32"], valentine: ["#FFFAFA", "#F9C9D3", "#C4475E"],
     feb23: ["#FAFBFC", "#FFFFFF", "#22344A"], march8: ["#FFFDF5", "#FFE58A", "#C9930F"], easter: ["#FFFDFB", "#EADCF7", "#8E6FA8"]
   };
@@ -134,22 +240,6 @@
     return `<button type="button" class="theme-opt" role="radio" data-theme-id="${t.id}" aria-checked="false">
       <span class="theme-swatch" style="--sw-bg:${c[0]};--sw-pipe:${c[1]};--sw-ring:${c[2]}"></span>${t.name}</button>`; }).join("");
 
-  function flurry(t) {
-    const box = $("[data-flurry]"); if (!box) return; box.innerHTML = ""; box.className = "flurry";
-    if (!t.deco) return;
-    if (t.deco === "hearts") box.classList.add("rise");
-    const n = window.innerWidth < 600 ? 10 : 16;
-    let html = "";
-    for (let i = 0; i < n; i++) {
-      const st = `left:${Math.round(Math.random() * 100)}%;--s:${10 + Math.round(Math.random() * 14)}px;--d:${10 + Math.round(Math.random() * 10)}s;` +
-        `--delay:-${Math.round(Math.random() * 18)}s;--dx:${Math.round(Math.random() * 60 - 30)}px;--y:${Math.round(Math.random() * 90)}%`;
-      html += t.deco === "eggs"
-        ? `<span class="flake egg" style="${st};--c:${EGG[i % EGG.length]}"></span>`
-        : `<span class="flake" style="${st}">${DECO[t.deco]}</span>`;
-    }
-    box.innerHTML = html;
-  }
-
   function applyTheme(id, user) {
     const t = themes.find((x) => x.id === id) || themes[0];
     if (!t) return;
@@ -159,7 +249,6 @@
     $("[data-hero=text]").textContent = t.text || S.hero.text;
     $$(".theme-opt", list).forEach((b) => b.setAttribute("aria-checked", b.dataset.themeId === t.id));
     $("[data-themer-label]").textContent = "Оформление";
-    flurry(t);
     if (user) {
       if (t.occasion) show(t.occasion);
       try { localStorage.setItem("kp-theme", t.id); } catch (e) {}
@@ -168,10 +257,10 @@
       goal("theme_" + t.id);
     } else if (t.occasion) show(t.occasion);
   }
-  toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", open); });
+  toggle.addEventListener("click", () => { const isOpen = panel.hidden; panel.hidden = !isOpen; toggle.setAttribute("aria-expanded", isOpen); });
   list.addEventListener("click", (e) => { const b = e.target.closest(".theme-opt"); if (b) applyTheme(b.dataset.themeId, true); });
   document.addEventListener("click", (e) => { if (!panel.hidden && !e.target.closest("[data-themer]")) { panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); } });
-  // Шрифт заголовков
+
   const fonts = S.fonts || [], fontList = $("[data-font-list]");
   if (fontList) fontList.innerHTML = fonts.map((f) =>
     `<button type="button" class="font-opt" role="radio" data-font-id="${f.id}" aria-checked="false" style="font-family:${f.css.replace(/"/g, "'")}">${f.name}<small>Пряники</small></button>`).join("");
@@ -197,98 +286,171 @@
 
   // ---------- Окно заявки ----------
   const modal = $("[data-modal]"), form = $("[data-form]");
-  let work = null, extra = null, isBase = false, cfg = { sh: 0, sz: 0, pk: 0 };
+  const mPic = $("[data-m-pic]"), optsField = $("[data-opts]"), checksRow = $("[data-checks-row]"), designList = $("[data-design-list]");
+  let work = null, extra = null, isBase = false, cfg = { sh: 0, sz: 0 };
+
+  function renderDesignOptions(w) {
+    if (w && w.designMode === "illustration") {
+      designList.innerHTML = `
+        <label class="radio"><input type="radio" name="design" value="выбрать иллюстрацию в чате (пришлите варианты)" checked><span>Выбрать иллюстрацию в чате<small>пришлю подборку картинок, отметите понравившиеся</small></span></label>
+        <label class="radio"><input type="radio" name="design" value="у меня своя картинка (пришлю в этом чате)"><span>У меня своя картинка<small>пришлёте в чате</small></span></label>`;
+      return;
+    }
+    designList.innerHTML = `
+      <label class="radio"><input type="radio" name="design" value="подберите готовую картинку и добавьте надпись" checked><span>Подберите готовую картинку<small>соберу простой макет: картинка и ваш текст</small></span></label>
+      <label class="radio"><input type="radio" name="design" value="у меня свой макет, картинка или логотип (пришлю в этом чате)"><span>У меня свой макет, картинка или логотип<small>пришлёте в чате</small></span></label>
+      <label class="radio"><input type="radio" name="design" value="только надпись, без картинки"><span>Только надпись<small>текст напишите ниже</small></span></label>`;
+  }
+
+  function renderCheckOptions(w, mk, ex) {
+    if (mk || ex || (w && w.noOptions)) {
+      optsField.hidden = true;
+      checksRow.innerHTML = "";
+      return;
+    }
+    optsField.hidden = false;
+    const giftP = (w && w.giftBoxPrice != null) ? w.giftBoxPrice : 50;
+    const stickChecked = w && w.defaultStick ? " checked" : "";
+    checksRow.innerHTML = `
+      <label class="check-opt"><input type="checkbox" name="opt_stick"${stickChecked}><span>Палочка</span></label>
+      <label class="check-opt"><input type="checkbox" name="opt_bag"><span>Пакетик</span></label>
+      <label class="check-opt"><input type="checkbox" name="opt_box" data-box-price="${giftP}"><span>Подарочная коробка <small>+${fmtP(giftP)} ₽</small></span></label>`;
+  }
+
   function open(w, ex, base) {
-    work = w; extra = ex || null; isBase = !!base; cfg = { sh: 0, sz: 0, pk: 0 };
+    work = w; extra = ex || null; isBase = !!base; cfg = { sh: 0, sz: 0 };
     form.reset();
     $("[data-m-occ]").textContent = extra ? "Дополнительно" : current.title;
-    $("[data-m-title]").textContent = extra ? extra : (w ? w.title : "Своя идея");
+    $("[data-m-title]").textContent = extra ? extra : (w ? w.title : "Свой вариант");
+
+    if (w && w.img) {
+      mPic.hidden = false;
+      mPic.innerHTML = `<img src="${w.img}" alt="${w.title}"><span class="zoom-badge" aria-hidden="true">🔍</span>`;
+      mPic.onclick = () => openLightbox(w.img, w.title);
+    } else {
+      mPic.hidden = true;
+      mPic.innerHTML = "";
+      mPic.onclick = null;
+    }
+
     const mk = !extra && !!current.mk;
     form.querySelector("[data-size]").hidden = mk || isBase;
-    form.querySelector("[data-design]").hidden = !isBase || !!w.noDesign;
-    const sub = $("[data-m-sub]"); sub.hidden = !isBase; sub.textContent = isBase ? w.desc : "";
-    $("[data-config]").hidden = !isBase; $("[data-estimate]").hidden = !isBase;
+    const showDesign = isBase && !w.noDesign;
+    form.querySelector("[data-design]").hidden = !showDesign;
+    if (showDesign) renderDesignOptions(w);
+
+    renderCheckOptions(w, mk, extra);
+
+    const sub = $("[data-m-sub]");
+    const subText = w && w.desc ? w.desc : "";
+    sub.hidden = !subText;
+    sub.textContent = subText;
+
+    form.note.placeholder = (w && w.notePlaceholder) || "надпись, цвета, какие фигурки нужны…";
+
+    $("[data-config]").hidden = !isBase;
+    $("[data-estimate]").hidden = !isBase;
     if (isBase) { renderConfig(); estimate(); }
-    form.qty.placeholder = mk ? "сколько человек" : isBase && minOf(w) ? `от ${minOf(w)}` : "например, 30";
+
+    form.qty.placeholder = mk ? "сколько человек" : isBase && minOf(w) ? `от ${minOf(w)}` : "например, 20";
     form.qty.closest("label").firstChild.textContent = (isBase && w.qtyLabel) || (isBase && w.unit === "за набор" ? "Сколько наборов" : mk ? "Сколько человек" : "Сколько штук");
     modal.hidden = false; document.body.style.overflow = "hidden";
     goal("want_open");
   }
-  // Настройка товара: форма, размер, упаковка, примерная сумма
+
   function renderConfig() {
     const p = work, sh = p.shapes[cfg.sh];
     let h = "";
     if (p.shapes.length > 1) h += `<div class="cfg-group"><span class="cfg-label">Форма</span><div class="cfg-pills">${p.shapes.map((x, i) =>
       `<button type="button" class="pill" data-sh="${i}" aria-pressed="${i === cfg.sh}">${x.name}</button>`).join("")}</div></div>`;
-    h += `<div class="cfg-group"><span class="cfg-label">${p.sizeLabel || "Размер"}</span><div class="cfg-pills">${sh.sizes.map((z, i) =>
-      `<button type="button" class="pill" data-sz="${i}" aria-pressed="${i === cfg.sz}">${z.s}<small>${z.p == null ? "по запросу" : fmtP(z.p) + " ₽"}</small></button>`).join("")}</div></div>`;
-    h += p.packs.length > 1
-      ? `<div class="cfg-group"><span class="cfg-label">Упаковка</span><div class="cfg-pills">${p.packs.map((k, i) =>
-        `<button type="button" class="pill" data-pk="${i}" aria-pressed="${i === cfg.pk}">${k.n}<small>${k.p ? "+" + fmtP(k.p) + " ₽" : "бесплатно"}</small></button>`).join("")}</div></div>`
-      : `<p class="cfg-note">${p.packs[0].n}</p>`;
+    if (sh.sizes.length > 1 || sh.sizes[0].p != null) {
+      h += `<div class="cfg-group"><span class="cfg-label">${p.sizeLabel || "Размер"}</span><div class="cfg-pills">${sh.sizes.map((z, i) =>
+        `<button type="button" class="pill" data-sz="${i}" aria-pressed="${i === cfg.sz}">${z.s}<small>${z.p == null ? "уточнить" : fmtP(z.p) + " ₽"}</small></button>`).join("")}</div></div>`;
+    }
     $("[data-config]").innerHTML = h;
   }
+
+  function boxExtraPrice() {
+    const cb = form.querySelector('input[name="opt_box"]');
+    return cb && cb.checked ? (+cb.dataset.boxPrice || 0) : 0;
+  }
+
   function estimate() {
     if (!isBase) return;
-    const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], pk = work.packs[cfg.pk], unit = sz.p + pk.p;
+    const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], bx = boxExtraPrice();
     const q = +form.qty.value || 0, el = $("[data-estimate]");
-    if (sz.p == null) { el.innerHTML = `<b>Цена по запросу</b><small>Зависит от размера и наполнения, назову в чате.</small>`; return; }
+    if (sz.p == null) { el.innerHTML = `<b>Цена уточняется</b><small>Назову точную стоимость в чате.</small>`; return; }
+    const unit = sz.p + bx;
     const mn = minOf(work), low = mn && q && q < mn ? `<span class="est-warn">Минимальный заказ ${mn} штук</span>` : "";
     el.innerHTML = q
       ? `<b>Примерно: ${fmtP(q)} × ${fmtP(unit)} ₽ = ${fmtP(q * unit)} ₽</b>${low}<small>Сумма примерная, точную назову в чате.</small>`
       : `<b>${fmtP(unit)} ₽ ${work.unit}</b><small>Укажите количество, и я посчитаю сумму.</small>`;
   }
+
   $("[data-config]").addEventListener("click", (e) => {
     const b = e.target.closest(".pill"); if (!b) return;
     if (b.dataset.sh != null) { cfg.sh = +b.dataset.sh; cfg.sz = 0; }
     if (b.dataset.sz != null) cfg.sz = +b.dataset.sz;
-    if (b.dataset.pk != null) cfg.pk = +b.dataset.pk;
     renderConfig(); estimate();
   });
+  checksRow.addEventListener("change", estimate);
   form.qty.addEventListener("input", estimate);
-  function close() { modal.hidden = true; document.body.style.overflow = ""; }
+
+  function close() { modal.hidden = true; if (lb.hidden) document.body.style.overflow = ""; }
   $("[data-close]").onclick = close;
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!lb.hidden) closeLightbox();
+    else if (!modal.hidden) close();
+  });
 
   function fmtDate(v) { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d}.${m}.${y}`; }
-  // Заявка по товару: в виде карточки заказа, как Катя пишет клиентам в WhatsApp
+  function selectedOptionsLines() {
+    const out = [];
+    const stick = form.querySelector('input[name="opt_stick"]');
+    const bag = form.querySelector('input[name="opt_bag"]');
+    const box = form.querySelector('input[name="opt_box"]');
+    const free = [];
+    if (stick && stick.checked) free.push("палочка");
+    if (bag && bag.checked) free.push("пакетик");
+    if (free.length) out.push(`Нужно: ${free.join(", ")}`);
+    if (box && box.checked) out.push(`Подарочная коробка (+${fmtP(+box.dataset.boxPrice || 50)} ₽)`);
+    return out;
+  }
+
   const UNIT_SHORT = { "за штуку": "шт", "за набор": "набор", "с человека": "чел" };
   function orderCard() {
-    const f = form, sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], pk = work.packs[cfg.pk];
+    const f = form, sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], bx = boxExtraPrice();
     const u = UNIT_SHORT[work.unit] || "шт", q = +f.qty.value || 0, lines = [];
-    lines.push(`Здравствуйте, ${S.master}! Хочу сделать заказ с сайта.`, "", "Ваш заказ:");
-    lines.push(work.sizeLabel ? `${work.title}: ${sz.s}` : `${work.title}, ${work.shapes.length > 1 ? sh.name.toLowerCase() + " " : ""}${sz.s}`);
-    if (work.packs.length > 1) lines.push(`Упаковка: ${pk.n.toLowerCase()}`);
-    if (!work.noDesign) lines.push(`Рисунок: ${f.design.value}`);
-    if (q) lines.push(`${q} ${u === "набор" ? "наб." : u}`);
-    if (sz.p == null) lines.push("Цена: по запросу");
-    else { lines.push(`${fmtP(sz.p + pk.p)} р/${u}`); if (q) lines.push(`Сумма: примерно ${fmtP(q * (sz.p + pk.p))} р`); }
+    lines.push(`Здравствуйте, ${S.master}! Хочу сделать заказ с сайта.`, "", "Заказ:");
+    const sizePart = sz.s && sz.s !== "стандарт" ? `, ${sz.s}` : "";
+    lines.push(`${work.title}${work.shapes.length > 1 ? ` (${sh.name.toLowerCase()})` : ""}${sizePart}`);
+    selectedOptionsLines().forEach((l) => lines.push(l));
+    if (!work.noDesign && f.design) lines.push(`Рисунок: ${f.design.value}`);
+    if (q) lines.push(`Количество: ${q} ${u === "набор" ? "наб." : u}`);
+    if (sz.p == null) lines.push("Цена: уточнить в чате");
+    else { lines.push(`${fmtP(sz.p + bx)} р/${u}`); if (q) lines.push(`Сумма: примерно ${fmtP(q * (sz.p + bx))} р`); }
     if (f.date.value) lines.push(`Нужно к: ${fmtDate(f.date.value)}`);
     if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
     if (src) lines.push("", `(Откуда узнали: ${SRC_NAMES[src] || src})`);
     return lines.join("\n");
   }
+
   function message() {
     if (isBase) return orderCard();
     const f = form, mk = !extra && !!current.mk, lines = [];
     lines.push(`Здравствуйте, ${S.master}! Пишу с сайта.`);
-    lines.push(extra ? `Хочу заказать: ${extra}.` : isBase ? `Хочу заказать: ${work.title}.` : mk ? "Хочу мастеркласс по росписи пряников." : `Хочу заказать: ${current.title}${work ? `, как «${work.title}»` : ", своя идея"}.`);
-    if (isBase) {
-      const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], pk = work.packs[cfg.pk];
-      lines.push(`${work.sizeLabel || "Форма и размер"}: ${work.shapes.length > 1 ? sh.name.toLowerCase() + ", " : ""}${sz.s}`);
-      if (work.packs.length > 1) lines.push(`Упаковка: ${pk.n.toLowerCase()}`);
-      if (!work.noDesign) lines.push(`Оформление: ${f.design.value}${f.design.value.startsWith("у меня") ? " (образец пришлю в этом чате)" : ""}`);
-    }
+    lines.push(extra ? `Хочу заказать: ${extra}.` : mk ? "Хочу мастеркласс по росписи пряников." : `Хочу заказать: ${work ? work.title : current.title}.`);
+    selectedOptionsLines().forEach((l) => lines.push(l));
     if (f.qty.value) lines.push(`${mk ? "Участников" : "Количество"}: ${f.qty.value}`);
     if (f.date.value) lines.push(`На когда: ${fmtDate(f.date.value)}`);
     if (!mk && f.size.value.trim()) lines.push(`Размер и форма: ${f.size.value.trim()}`);
     if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
-    if (isBase) { const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], pk = work.packs[cfg.pk], q = +f.qty.value || 0;
-      if (q && sz.p != null) lines.push(`Примерная сумма: ${fmtP(q * (sz.p + pk.p))} ₽`); }
     if (src) lines.push(`(Откуда узнали: ${SRC_NAMES[src] || src})`);
     return lines.join("\n");
   }
+
   function toast(t) { const el = $("[data-toast]"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 3500); }
   async function copy(t) {
     try { await navigator.clipboard.writeText(t); return true; } catch (e) {
@@ -302,7 +464,7 @@
     e.preventDefault(); goal("send_wa");
     window.open(waLink(message()), "_blank", "noopener");
   });
-  // MAX и VK не умеют открывать чат с готовым текстом: копируем и открываем чат
+
   const alt = [];
   if (S.contacts.max) alt.push(["max", "Скопировать → MAX", S.contacts.max]);
   if (S.contacts.vk) alt.push(["vk", "Скопировать → ВК", S.contacts.vkMessages || S.contacts.vk]);
