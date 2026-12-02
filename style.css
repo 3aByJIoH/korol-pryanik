@@ -197,7 +197,7 @@ main>section.trust{padding-top:8px;padding-bottom:32px}
 /* Условия: чистая сетка без точек */
 main>section.terms{max-width:none;background:var(--dough-2);padding-left:0;padding-right:0}
 .terms>*{max-width:1100px;margin-left:auto;margin-right:auto;padding-left:18px;padding-right:18px}
-.terms dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.terms dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 auto}
 @media (max-width:760px){.terms dl{grid-template-columns:1fr}}
 .terms dl>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .terms dt{font:400 22px/1.2 var(--display);color:var(--choc)}
