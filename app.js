@@ -26,27 +26,50 @@
     $("[data-cookie-no]").onclick = () => set("no");
   }
 
-  // ---------- Лайтбокс (увеличение фото на весь экран) ----------
+  // ---------- Лайтбокс (увеличение фото на весь экран с листанием) ----------
   const lb = $("[data-lightbox]"), lbImg = $("[data-lb-img]"), lbCap = $("[data-lb-cap]");
-  function openLightbox(imgSrc, caption) {
-    lbImg.src = imgSrc;
-    lbImg.alt = caption || "";
-    lbCap.textContent = caption || "";
+  const lbPrev = $("[data-lb-prev]"), lbNext = $("[data-lb-next]");
+  let lbItems = [], lbIdx = 0, lbTitle = "", lbTouchX = null;
+
+  function renderLightbox() {
+    lbImg.src = lbItems[lbIdx] || "";
+    lbImg.alt = lbTitle;
+    const multi = lbItems.length > 1;
+    lbPrev.hidden = !multi;
+    lbNext.hidden = !multi;
+    lbCap.textContent = multi ? `${lbTitle ? lbTitle + " · " : ""}${lbIdx + 1} / ${lbItems.length}` : lbTitle;
+  }
+  function openLightbox(imgsOrSrc, caption, startIdx = 0) {
+    lbItems = Array.isArray(imgsOrSrc) ? imgsOrSrc.filter(Boolean) : [imgsOrSrc].filter(Boolean);
+    if (!lbItems.length) return;
+    lbIdx = ((startIdx % lbItems.length) + lbItems.length) % lbItems.length;
+    lbTitle = caption || "";
+    renderLightbox();
     lb.hidden = false;
     document.body.style.overflow = "hidden";
     goal("photo_zoom");
   }
+  function stepLightbox(dir) {
+    if (lbItems.length < 2) return;
+    lbIdx = (lbIdx + dir + lbItems.length) % lbItems.length;
+    renderLightbox();
+  }
   function closeLightbox() {
     lb.hidden = true;
     lbImg.src = "";
+    lbItems = [];
     if (modal.hidden) document.body.style.overflow = "";
   }
   $("[data-lb-close]").onclick = closeLightbox;
+  lbPrev.onclick = (e) => { e.stopPropagation(); stepLightbox(-1); };
+  lbNext.onclick = (e) => { e.stopPropagation(); stepLightbox(1); };
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
-  const mosaic = $(".hero-mosaic");
-  if (mosaic) mosaic.addEventListener("click", (e) => {
-    const z = e.target.closest("[data-zoom-src]");
-    if (z) openLightbox(z.dataset.zoomSrc, z.dataset.zoomCap);
+  lb.addEventListener("touchstart", (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => {
+    if (lbTouchX == null) return;
+    const dx = e.changedTouches[0].clientX - lbTouchX;
+    lbTouchX = null;
+    if (Math.abs(dx) > 40) stepLightbox(dx < 0 ? 1 : -1);
   });
   const vkLink = $("[data-vk-link]");
   if (vkLink && S.contacts.vk) vkLink.href = S.contacts.vk;
@@ -106,13 +129,49 @@
   const subchips = $("[data-subchips]");
   const directCta = $("[data-direct-cta]");
 
+  const imgsOf = (w) => (w && w.imgs && w.imgs.length) ? w.imgs : (w && w.img ? [w.img] : []);
   const CAT_ICON = { ny: ["ball", "#e9f3f0", "#1F3B32"], holidays: ["ball", "#fbe9ef", "#c45a7b"], cake: ["circle", "#fdf0f3", "#c97a92"], logo: ["rect", "#eef0f4", "#45506b"],
     wedding: ["heart", "#f6e7e1", "#c9a27a"], "3d": ["house", "#f3e3cc", "#9b6a3c"], guests: ["circle", "#fff7ea", "#c98a3a"],
     selfpaint: ["egg", "#eef2ea", "#8aa07a"], coloring: ["rect", "#ffffff", "#c98a3a"], mk: ["tree", "#e6f0e3", "#4f7a45"] };
   const catIcon = (id) => { const c = CAT_ICON[id] || ["circle", "#fbf3e6", "#c98a3a"]; return placeholder({ shape: c[0], c: [c[1], c[2]] }); };
-  const catCover = (o) => o.cover || ((o.products || o.works || []).find((x) => x.img) || {}).img;
+  const catCover = (o) => o.cover || imgsOf((o.products || o.works || []).find((x) => imgsOf(x).length))[0];
   const catPic = (o) => { const c = catCover(o); const ic = CAT_ICON[o.id] || ["circle", "#fbf3e6", "#c98a3a"];
     return c ? `<img src="${c}" alt="" loading="lazy">` : `<span class="cat-draw" style="background:${ic[1]}">${catIcon(o.id)}</span>`; };
+
+  function renderPic(w) {
+    const imgs = imgsOf(w);
+    if (!imgs.length) return `<div class="pic">${placeholder(w)}</div>`;
+    if (imgs.length === 1) {
+      return `<div class="pic zoomable" data-zoom-imgs="${imgs[0]}" data-zoom-idx="0" data-zoom-cap="${w.title}">
+        <img src="${imgs[0]}" alt="${w.title}" loading="lazy"><span class="zoom-badge" aria-hidden="true">🔍</span>
+      </div>`;
+    }
+    return `<div class="pic zoomable carousel" data-carousel data-zoom-imgs="${imgs.join("|")}" data-zoom-idx="0" data-zoom-cap="${w.title}">
+      <div class="car-track" data-car-track>
+        ${imgs.map((s, k) => `<div class="car-slide"><img src="${s}" alt="${w.title} (${k + 1})" loading="lazy"></div>`).join("")}
+      </div>
+      <button type="button" class="car-btn car-prev" data-car-dir="-1" aria-label="Предыдущее фото">‹</button>
+      <button type="button" class="car-btn car-next" data-car-dir="1" aria-label="Следующее фото">›</button>
+      <div class="car-dots" aria-hidden="true">${imgs.map((_, k) => `<span${k === 0 ? ' class="on"' : ""}></span>`).join("")}</div>
+      <span class="zoom-badge" aria-hidden="true">🔍</span>
+    </div>`;
+  }
+
+  function bindCarousels(root) {
+    $$("[data-carousel]", root).forEach((box) => {
+      const track = $("[data-car-track]", box);
+      const dots = $$(".car-dots span", box);
+      if (!track || !dots.length) return;
+      const sync = () => {
+        const w = track.clientWidth || 1;
+        const idx = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / w)));
+        box.dataset.zoomIdx = String(idx);
+        dots.forEach((d, k) => d.classList.toggle("on", k === idx));
+      };
+      let t = null;
+      track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(sync, 40); }, { passive: true });
+    });
+  }
 
   chips.innerHTML = activeOccasions.map((o) => `<button class="chip cat" role="tab" data-id="${o.id}">
       <span class="cat-pic" aria-hidden="true">${catPic(o)}</span><span class="cat-meta"><span class="cat-t">${o.title}</span><span class="cat-p">${o.from}</span></span></button>`).join("");
@@ -164,25 +223,23 @@
 
       grid.innerHTML = items.map(({ p, i }, idx) => `
       <article class="card prod-card" style="--i:${idx}">
-        <div class="pic ${p.img ? "zoomable" : ""}" ${p.img ? `data-zoom-src="${p.img}" data-zoom-cap="${p.title}"` : ""}>
-          ${p.img ? `<img src="${p.img}" alt="${p.title}" loading="lazy"><span class="zoom-badge" aria-hidden="true">🔍</span>` : placeholder(p)}
-        </div>
+        ${renderPic(p)}
         <div class="body"><h3>${p.title}</h3><p class="prod-desc">${p.desc}</p>
           ${p.shapes.length > 1 ? `<p class="prod-opts">Формы: ${p.shapes.map((x) => x.name.toLowerCase()).join(", ")}</p>` : ""}
           <p class="base-from">${fromText(p)}</p>
           <button class="btn" data-prod="${i}">Выбрать</button></div>
       </article>`).join("");
+      bindCarousels(grid);
       return;
     }
 
     grid.innerHTML = (current.works || []).map((w, i) => `
       <article class="card" style="--i:${i}">
-        <div class="pic ${w.img ? "zoomable" : ""}" ${w.img ? `data-zoom-src="${w.img}" data-zoom-cap="${w.title}"` : ""}>
-          ${w.img ? `<img src="${w.img}" alt="${w.title}" loading="lazy"><span class="zoom-badge" aria-hidden="true">🔍</span>` : placeholder(w)}
-        </div>
+        ${renderPic(w)}
         <div class="body"><h3>${w.title}</h3>
           <button class="btn" data-want="${i}">${current.mk ? "Записаться" : "Хочу похожее"}</button></div>
       </article>`).join("");
+    bindCarousels(grid);
   }
 
   function show(id) {
@@ -215,8 +272,22 @@
     }
   });
   $("[data-grid]").addEventListener("click", (e) => {
-    const z = e.target.closest("[data-zoom-src]");
-    if (z) { openLightbox(z.dataset.zoomSrc, z.dataset.zoomCap); return; }
+    const dirBtn = e.target.closest("[data-car-dir]");
+    if (dirBtn) {
+      e.stopPropagation();
+      const box = dirBtn.closest("[data-carousel]");
+      const track = box && $("[data-car-track]", box);
+      if (!track) return;
+      const count = $$(".car-slide", track).length;
+      const cur = +box.dataset.zoomIdx || 0;
+      const next = (cur + (+dirBtn.dataset.carDir) + count) % count;
+      track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+      box.dataset.zoomIdx = String(next);
+      $$(".car-dots span", box).forEach((d, k) => d.classList.toggle("on", k === next));
+      return;
+    }
+    const z = e.target.closest("[data-zoom-imgs]");
+    if (z) { openLightbox(z.dataset.zoomImgs.split("|"), z.dataset.zoomCap, +z.dataset.zoomIdx || 0); return; }
     const b = e.target.closest("[data-want]"); if (b) return open(current.works[+b.dataset.want], null, false);
     const k = e.target.closest("[data-prod]"); if (k) open(current.products[+k.dataset.prod], null, true);
   });
@@ -323,10 +394,11 @@
     $("[data-m-occ]").textContent = extra ? "Дополнительно" : current.title;
     $("[data-m-title]").textContent = extra ? extra : (w ? w.title : "Свой вариант");
 
-    if (w && w.img) {
+    const wImgs = imgsOf(w);
+    if (wImgs.length) {
       mPic.hidden = false;
-      mPic.innerHTML = `<img src="${w.img}" alt="${w.title}"><span class="zoom-badge" aria-hidden="true">🔍</span>`;
-      mPic.onclick = () => openLightbox(w.img, w.title);
+      mPic.innerHTML = `<img src="${wImgs[0]}" alt="${w.title}"><span class="zoom-badge" aria-hidden="true">🔍</span>`;
+      mPic.onclick = () => openLightbox(wImgs, w.title, 0);
     } else {
       mPic.hidden = true;
       mPic.innerHTML = "";
@@ -400,9 +472,13 @@
   $("[data-close]").onclick = close;
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!lb.hidden) closeLightbox();
-    else if (!modal.hidden) close();
+    if (!lb.hidden) {
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightbox(-1);
+      else if (e.key === "ArrowRight") stepLightbox(1);
+      return;
+    }
+    if (e.key === "Escape" && !modal.hidden) close();
   });
 
   function fmtDate(v) { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d}.${m}.${y}`; }
