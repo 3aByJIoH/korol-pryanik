@@ -542,8 +542,8 @@
   });
 
   const alt = [];
-  if (S.contacts.max) alt.push(["max", "Скопировать → MAX", S.contacts.max]);
-  if (S.contacts.vk) alt.push(["vk", "Скопировать → ВК", S.contacts.vkMessages || S.contacts.vk]);
+  if (S.contacts.max) alt.push(["max", "MAX", S.contacts.max]);
+  if (S.contacts.vk) alt.push(["vk", "ВКонтакте", S.contacts.vkMessages || S.contacts.vk]);
   $("[data-alt]").innerHTML = alt.map(([k, t]) => `<button type="button" class="btn btn-ghost btn-sm" data-alt-go="${k}">${t}</button>`).join("");
   $("[data-alt]").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-alt-go]"); if (!b) return;
