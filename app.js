@@ -26,7 +26,15 @@
     $("[data-cookie-no]").onclick = () => set("no");
   }
 
-  // ---------- Лайтбокс (увеличение фото на весь экран с листанием) ----------
+  // ---------- Лайтбокс + кнопка «Назад» на телефоне (History API) ----------
+  let overlayDepth = 0;
+  function pushOverlay(kind) {
+    try { history.pushState({ kpOverlay: kind }, ""); overlayDepth++; } catch (e) {}
+  }
+  function popOverlaySilently() {
+    if (overlayDepth > 0) { overlayDepth--; try { history.back(); } catch (e) {} }
+  }
+
   const lb = $("[data-lightbox]"), lbImg = $("[data-lb-img]"), lbCap = $("[data-lb-cap]");
   const lbPrev = $("[data-lb-prev]"), lbNext = $("[data-lb-next]");
   let lbItems = [], lbIdx = 0, lbTitle = "", lbTouchX = null;
@@ -45,6 +53,7 @@
     lbIdx = ((startIdx % lbItems.length) + lbItems.length) % lbItems.length;
     lbTitle = caption || "";
     renderLightbox();
+    if (lb.hidden) pushOverlay("lb");
     lb.hidden = false;
     document.body.style.overflow = "hidden";
     goal("photo_zoom");
@@ -54,16 +63,21 @@
     lbIdx = (lbIdx + dir + lbItems.length) % lbItems.length;
     renderLightbox();
   }
-  function closeLightbox() {
+  function hideLightboxOnly() {
     lb.hidden = true;
     lbImg.src = "";
     lbItems = [];
     if (modal.hidden) document.body.style.overflow = "";
   }
-  $("[data-lb-close]").onclick = closeLightbox;
+  function closeLightbox(fromPop) {
+    if (lb.hidden) return;
+    hideLightboxOnly();
+    if (!fromPop) popOverlaySilently();
+  }
+  $("[data-lb-close]").onclick = () => closeLightbox(false);
   lbPrev.onclick = (e) => { e.stopPropagation(); stepLightbox(-1); };
   lbNext.onclick = (e) => { e.stopPropagation(); stepLightbox(1); };
-  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(false); });
   lb.addEventListener("touchstart", (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener("touchend", (e) => {
     if (lbTouchX == null) return;
@@ -99,7 +113,8 @@
   $$("[data-city]").forEach((el) => (el.textContent = S.city));
   $$("[data-address]").forEach((el) => (el.textContent = S.address || S.city));
   $$("[data-phone]").forEach((el) => { el.textContent = S.contacts.phone || ""; el.href = "tel:+" + S.contacts.whatsapp; el.onclick = () => goal("contact_phone"); });
-  if (S.extras) $("[data-extras]").innerHTML = S.extras.map((x, i) => `<li><span>${x.t}</span><span class="extra-p">${x.p}</span><button class="btn btn-sm btn-ghost" data-extra="${i}">Заказать</button></li>`).join("");
+  const extrasEl = $("[data-extras]");
+  if (S.extras && extrasEl) extrasEl.innerHTML = S.extras.map((x, i) => `<li><span>${x.t}</span><span class="extra-p">${x.p}</span><button class="btn btn-sm btn-ghost" data-extra="${i}">Заказать</button></li>`).join("");
   if (S.ingredients) $("[data-ingredients]").innerHTML = S.ingredients.map((x) => `<p><b>${x.t}:</b> ${x.d}</p>`).join("");
   if (S.terms) $("[data-terms]").innerHTML = S.terms.map((x) => `<div><dt>${x.t}</dt><dd>${x.d}</dd></div>`).join("");
   $$("[data-hero]").forEach((el) => (el.textContent = S.hero[el.dataset.hero]));
@@ -132,7 +147,8 @@
   const imgsOf = (w) => (w && w.imgs && w.imgs.length) ? w.imgs : (w && w.img ? [w.img] : []);
   const CAT_ICON = { ny: ["ball", "#e9f3f0", "#1F3B32"], holidays: ["ball", "#fbe9ef", "#c45a7b"], cake: ["circle", "#fdf0f3", "#c97a92"], logo: ["rect", "#eef0f4", "#45506b"],
     wedding: ["heart", "#f6e7e1", "#c9a27a"], "3d": ["house", "#f3e3cc", "#9b6a3c"], guests: ["circle", "#fff7ea", "#c98a3a"],
-    selfpaint: ["egg", "#eef2ea", "#8aa07a"], coloring: ["rect", "#ffffff", "#c98a3a"], mk: ["tree", "#e6f0e3", "#4f7a45"] };
+    selfpaint: ["egg", "#eef2ea", "#8aa07a"], coloring: ["rect", "#ffffff", "#c98a3a"], mk: ["tree", "#e6f0e3", "#4f7a45"],
+    extra: ["circle", "#fdf2f8", "#c45a7b"], custom: ["box", "#f6ede1", "#b97426"] };
   const catIcon = (id) => { const c = CAT_ICON[id] || ["circle", "#fbf3e6", "#c98a3a"]; return placeholder({ shape: c[0], c: [c[1], c[2]] }); };
   const catCover = (o) => o.cover || imgsOf((o.products || o.works || []).find((x) => imgsOf(x).length))[0];
   const catPic = (o) => { const c = catCover(o); const ic = CAT_ICON[o.id] || ["circle", "#fbf3e6", "#c98a3a"];
@@ -150,6 +166,7 @@
       <div class="car-track" data-car-track>
         ${imgs.map((s, k) => `<div class="car-slide"><img src="${s}" alt="${w.title} (${k + 1})" loading="lazy"></div>`).join("")}
       </div>
+      <span class="car-count" data-car-count>1 / ${imgs.length}</span>
       <button type="button" class="car-btn car-prev" data-car-dir="-1" aria-label="Предыдущее фото">‹</button>
       <button type="button" class="car-btn car-next" data-car-dir="1" aria-label="Следующее фото">›</button>
       <div class="car-dots" aria-hidden="true">${imgs.map((_, k) => `<span${k === 0 ? ' class="on"' : ""}></span>`).join("")}</div>
@@ -161,20 +178,22 @@
     $$("[data-carousel]", root).forEach((box) => {
       const track = $("[data-car-track]", box);
       const dots = $$(".car-dots span", box);
+      const cnt = $("[data-car-count]", box);
       if (!track || !dots.length) return;
       const sync = () => {
         const w = track.clientWidth || 1;
         const idx = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / w)));
         box.dataset.zoomIdx = String(idx);
         dots.forEach((d, k) => d.classList.toggle("on", k === idx));
+        if (cnt) cnt.textContent = `${idx + 1} / ${dots.length}`;
       };
       let t = null;
       track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(sync, 40); }, { passive: true });
     });
   }
 
-  chips.innerHTML = activeOccasions.map((o) => `<button class="chip cat" role="tab" data-id="${o.id}">
-      <span class="cat-pic" aria-hidden="true">${catPic(o)}</span><span class="cat-meta"><span class="cat-t">${o.title}</span><span class="cat-p">${o.from}</span></span></button>`).join("");
+  chips.innerHTML = activeOccasions.map((o) => `<button class="chip cat${o.seasonal ? " is-season" : ""}" role="tab" data-id="${o.id}">
+      <span class="cat-pic" aria-hidden="true">${catPic(o)}</span><span class="cat-meta">${o.seasonal ? `<span class="cat-badge">${o.seasonLabel || "Сезон"}</span>` : ""}<span class="cat-t">${o.title}</span><span class="cat-p">${o.from}</span></span></button>`).join("");
 
   function writeCustom() {
     const lines = [`Здравствуйте, ${S.master}! Пишу с сайта.`, S.custom.text];
@@ -184,9 +203,15 @@
   }
 
   const fmtP = (n) => n.toLocaleString("ru-RU");
-  const minPrice = (p) => { const a = p.shapes.flatMap((x) => x.sizes.map((z) => z.p)).filter((v) => v != null); return a.length ? Math.min(...a) : null; };
+  const pricesOf = (p) => p.shapes.flatMap((x) => x.sizes.map((z) => z.p)).filter((v) => v != null);
   const minOf = (p) => p.noMin ? 0 : (p.min || (p.unit === "за штуку" ? S.minOrder || 0 : 0));
-  const fromText = (p) => { const m = minPrice(p); return m == null ? "цена уточняется" : `от ${fmtP(m)} ₽ <small>${p.unit}${minOf(p) ? `, заказ от ${minOf(p)} шт` : ""}</small>`; };
+  const fromText = (p) => {
+    const a = pricesOf(p);
+    if (!a.length) return "цена уточняется";
+    const mn = Math.min(...a), mx = Math.max(...a);
+    const prefix = mn < mx ? "от " : "";
+    return `${prefix}${fmtP(mn)} ₽ <small>${p.unit}${minOf(p) ? `, от ${minOf(p)} шт` : ""}</small>`;
+  };
 
   function renderSubchips() {
     if (!current.subcats || !current.subcats.length) {
@@ -248,17 +273,25 @@
     $$(".chip", chips).forEach((c) => c.setAttribute("aria-selected", c.dataset.id === current.id));
     $("[data-occ-lead]").textContent = current.lead;
     $("[data-occ-from]").textContent = current.from;
+    const occBar = $("[data-occ-bar]");
+    if (occBar) occBar.classList.toggle("is-season", !!current.seasonal);
+    const sTag = $("[data-season-tag]");
+    if (sTag) { sTag.hidden = !current.seasonal; if (current.seasonal) sTag.textContent = current.title; }
     renderSubchips();
     renderGrid();
   }
 
   chips.addEventListener("click", (e) => {
     const b = e.target.closest(".chip");
-    if (b && b.hasAttribute("data-custom")) { writeCustom(); return; }
-    if (b) {
-      show(b.dataset.id); goal("occasion_" + b.dataset.id);
-      if (window.innerWidth < 760) $(".occasion-head").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!b) return;
+    const occ = activeOccasions.find((o) => o.id === b.dataset.id);
+    if (occ && occ.isCustomForm) {
+      goal("occasion_custom");
+      open({ title: "Свой вариант", desc: occ.lead }, null, false);
+      return;
     }
+    show(b.dataset.id); goal("occasion_" + b.dataset.id);
+    if (window.innerWidth < 760) $(".occasion-head").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   subchips.addEventListener("click", (e) => {
     const b = e.target.closest("[data-sub]"); if (!b) return;
@@ -284,6 +317,8 @@
       track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
       box.dataset.zoomIdx = String(next);
       $$(".car-dots span", box).forEach((d, k) => d.classList.toggle("on", k === next));
+      const cnt = $("[data-car-count]", box);
+      if (cnt) cnt.textContent = `${next + 1} / ${count}`;
       return;
     }
     const z = e.target.closest("[data-zoom-imgs]");
@@ -291,8 +326,9 @@
     const b = e.target.closest("[data-want]"); if (b) return open(current.works[+b.dataset.want], null, false);
     const k = e.target.closest("[data-prod]"); if (k) open(current.products[+k.dataset.prod], null, true);
   });
-  $("[data-own]").onclick = () => (S.custom ? writeCustom() : open(null));
-  $("[data-extras]").addEventListener("click", (e) => { const b = e.target.closest("[data-extra]"); if (b) open(null, S.extras[+b.dataset.extra].t, false); });
+  const ownBtn = $("[data-own]");
+  if (ownBtn) ownBtn.onclick = () => (S.custom ? writeCustom() : open(null));
+  if (extrasEl) extrasEl.addEventListener("click", (e) => { const b = e.target.closest("[data-extra]"); if (b) open(null, S.extras[+b.dataset.extra].t, false); });
   show(current.id);
 
   // ---------- Варианты оформления (показываются только по ?demo=1) ----------
@@ -382,6 +418,10 @@
     optsField.hidden = false;
     const giftP = (w && w.giftBoxPrice != null) ? w.giftBoxPrice : 50;
     const stickChecked = w && w.defaultStick ? " checked" : "";
+    if (w && w.onlyGiftBox) {
+      checksRow.innerHTML = `<label class="check-opt"><input type="checkbox" name="opt_box" data-box-price="${giftP}"><span>Подарочная коробка <small>+${fmtP(giftP)} ₽</small></span></label>`;
+      return;
+    }
     checksRow.innerHTML = `
       <label class="check-opt"><input type="checkbox" name="opt_stick"${stickChecked}><span>Палочка</span></label>
       <label class="check-opt"><input type="checkbox" name="opt_bag"><span>Пакетик</span></label>
@@ -426,6 +466,7 @@
 
     form.qty.placeholder = mk ? "сколько человек" : isBase && minOf(w) ? `от ${minOf(w)}` : "например, 20";
     form.qty.closest("label").firstChild.textContent = (isBase && w.qtyLabel) || (isBase && w.unit === "за набор" ? "Сколько наборов" : mk ? "Сколько человек" : "Сколько штук");
+    if (modal.hidden) pushOverlay("modal");
     modal.hidden = false; document.body.style.overflow = "hidden";
     goal("want_open");
   }
@@ -468,17 +509,27 @@
   checksRow.addEventListener("change", estimate);
   form.qty.addEventListener("input", estimate);
 
-  function close() { modal.hidden = true; if (lb.hidden) document.body.style.overflow = ""; }
-  $("[data-close]").onclick = close;
-  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  function hideModalOnly() { modal.hidden = true; if (lb.hidden) document.body.style.overflow = ""; }
+  function close(fromPop) {
+    if (modal.hidden) return;
+    hideModalOnly();
+    if (!fromPop) popOverlaySilently();
+  }
+  $("[data-close]").onclick = () => close(false);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(false); });
+  window.addEventListener("popstate", () => {
+    if (overlayDepth > 0) overlayDepth--;
+    if (!lb.hidden) { hideLightboxOnly(); return; }
+    if (!modal.hidden) { hideModalOnly(); return; }
+  });
   document.addEventListener("keydown", (e) => {
     if (!lb.hidden) {
-      if (e.key === "Escape") closeLightbox();
+      if (e.key === "Escape") closeLightbox(false);
       else if (e.key === "ArrowLeft") stepLightbox(-1);
       else if (e.key === "ArrowRight") stepLightbox(1);
       return;
     }
-    if (e.key === "Escape" && !modal.hidden) close();
+    if (e.key === "Escape" && !modal.hidden) close(false);
   });
 
   function fmtDate(v) { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d}.${m}.${y}`; }

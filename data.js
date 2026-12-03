@@ -10,7 +10,7 @@ window.SITE = {
   hero: {
     kicker: "Пряничная мастерская в Майкопе",
     title: "Пряники, которых нет на маркетплейсе",
-    text: "Пряники новогодние, на день рождения, корпоративные и с вашим логотипом, мастерклассы для детей и взрослых. Каждый заказ изготавливаю под ваш запрос, по моим работам или по вашему образцу.",
+    text: "Новогодние, на день рождения, корпоративные и с вашим логотипом, мастерклассы для детей и взрослых. Каждый заказ изготавливаю под ваш запрос, по моим работам или по вашему образцу.",
     cta: "Выбрать пряники"
   },
 
@@ -72,10 +72,12 @@ window.SITE = {
     {
       id: "ny",
       archived: false,
+      seasonal: true,
+      seasonLabel: "Сезон",
       title: "Новогодние пряники",
       cover: "img/ny/nabory-2.jpg",
-      from: "к Новому году",
-      lead: "Новогодняя коллекция: выберите нужный раздел ниже.",
+      from: "от 220 ₽",
+      lead: "Наборы, корпоративные подарки, открытки, раскраски и роспись к празднику.",
       defaultSub: "nabory",
       subcats: [
         { id: "nabory", name: "Наборы" },
@@ -87,21 +89,21 @@ window.SITE = {
         { id: "rospis", name: "Роспись" }
       ],
       products: [
-        // --- Роспись (названия и цены уточняет Катя) ---
-        { id: "ny-rospis-1", sub: "rospis", title: "Роспись №1", unit: "за штуку", noMin: true, noDesign: true,
-          desc: "Ручная роспись.",
-          img: "img/ny/rospis-2.jpg",
-          shapes: [{ name: "Пряник", sizes: [{ s: "стандарт", p: null }] }],
+        // --- Роспись ---
+        { id: "ny-rospis-1", sub: "rospis", title: "Новогодняя роспись", unit: "за штуку", noMin: true, noDesign: true,
+          desc: "Ручная роспись. Размер 10 см.",
+          imgs: ["img/ny/rospis-2.jpg", "img/ny/rospis-4.jpg", "img/ny/rospis-5.jpg", "img/ny/rospis-6.jpg", "img/ny/rospis-7.jpg"],
+          shapes: [{ name: "Пряник", sizes: [{ s: "10 см", p: 300 }] }],
           giftBoxPrice: 50 },
-        { id: "ny-rospis-2", sub: "rospis", title: "Роспись №2", unit: "за штуку", noMin: true, noDesign: true,
-          desc: "Ручная роспись.",
+        { id: "ny-rospis-2", sub: "rospis", title: "Ёлки", unit: "за штуку", noMin: true, noDesign: true,
+          desc: "Ручная роспись. Размер 9 см.",
           img: "img/ny/rospis-3.jpg",
-          shapes: [{ name: "Пряник", sizes: [{ s: "стандарт", p: null }] }],
+          shapes: [{ name: "Ёлка", sizes: [{ s: "9 см", p: 220 }] }],
           giftBoxPrice: 50 },
-        { id: "ny-rospis-3", sub: "rospis", title: "Роспись №3", unit: "за штуку", noMin: true, noDesign: true,
-          desc: "Ручная роспись.",
+        { id: "ny-rospis-3", sub: "rospis", title: "Мухомор", unit: "за штуку", noMin: true, noDesign: true,
+          desc: "Ручная роспись. Размер 10 см.",
           img: "img/ny/rospis-1.jpg",
-          shapes: [{ name: "Пряник", sizes: [{ s: "стандарт", p: null }] }],
+          shapes: [{ name: "Мухомор", sizes: [{ s: "10 см", p: 270 }] }],
           giftBoxPrice: 50 },
 
         // --- Корпоративные ---
@@ -122,34 +124,29 @@ window.SITE = {
           giftBoxPrice: 50 },
 
         // --- Наборы ---
-        { id: "ny-nabory-1", sub: "nabory", title: "Новогодний набор №1", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
-          desc: "Подарочный набор. Цветовую гамму можно выбрать под ваш вкус.",
+        { id: "ny-nabory-1", sub: "nabory", title: "Набор «Зима»", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
+          desc: "Подарочный набор. Цветовую гамму можно выбрать под ваш вкус. Размер коробки 20×20 см, размер пряников 9-11 см.",
           notePlaceholder: "желаемая цветовая гамма, надпись или свой вариант…",
           img: "img/ny/nabory-1.jpg",
-          shapes: [{ name: "Набор", sizes: [{ s: "в подарочной коробке", p: null }] }] },
-        { id: "ny-nabory-2", sub: "nabory", title: "Новогодний набор №2", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
-          desc: "Подарочный набор. Цветовую гамму можно выбрать под ваш вкус.",
+          shapes: [{ name: "Набор", sizes: [{ s: "коробка 20×20 см", p: 1000 }] }] },
+        { id: "ny-nabory-2", sub: "nabory", title: "Набор мини-пряников (9 шт)", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
+          desc: "Подарочный набор. Цветовую гамму можно выбрать под ваш вкус. Размер коробки 15 см, размер пряников в коробке 5 см.",
           notePlaceholder: "желаемая цветовая гамма, надпись или свой вариант…",
-          img: "img/ny/nabory-2.jpg",
-          shapes: [{ name: "Набор", sizes: [{ s: "в подарочной коробке", p: null }] }] },
-        { id: "ny-nabory-3", sub: "nabory", title: "Новогодний набор №3", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
-          desc: "Подарочный набор. Цветовую гамму можно выбрать под ваш вкус.",
-          notePlaceholder: "желаемая цветовая гамма, надпись или свой вариант…",
-          img: "img/ny/nabory-3.jpg",
-          shapes: [{ name: "Набор", sizes: [{ s: "в подарочной коробке", p: null }] }] },
+          imgs: ["img/ny/nabory-2.jpg", "img/ny/nabory-3.jpg"],
+          shapes: [{ name: "Набор", sizes: [{ s: "коробка 15 см, 9 шт", p: 800 }] }] },
 
-        // --- Открытки ---
-        { id: "ny-otkrytki-1", sub: "otkrytki", title: "Пряник-открытка №1", unit: "за штуку", noMin: true, designMode: "illustration",
+        // --- Открытки (без палочки и пакетика, только подарочная коробка) ---
+        { id: "ny-otkrytki-1", sub: "otkrytki", title: "Пряник-открытка №1", unit: "за штуку", noMin: true, onlyGiftBox: true, designMode: "illustration",
           desc: "Большой выбор иллюстраций, подборку картинок пришлю в чате.",
           img: "img/ny/otkrytki-1.jpg",
           shapes: [{ name: "Открытка", sizes: [{ s: "стандарт", p: null }] }],
           giftBoxPrice: 50 },
-        { id: "ny-otkrytki-2", sub: "otkrytki", title: "Пряник-открытка №2", unit: "за штуку", noMin: true, designMode: "illustration",
+        { id: "ny-otkrytki-2", sub: "otkrytki", title: "Пряник-открытка №2", unit: "за штуку", noMin: true, onlyGiftBox: true, designMode: "illustration",
           desc: "Большой выбор иллюстраций, подборку картинок пришлю в чате.",
           img: "img/ny/otkrytki-2.jpg",
           shapes: [{ name: "Открытка", sizes: [{ s: "стандарт", p: null }] }],
           giftBoxPrice: 50 },
-        { id: "ny-otkrytki-3", sub: "otkrytki", title: "Пряник-открытка №3", unit: "за штуку", noMin: true, designMode: "illustration",
+        { id: "ny-otkrytki-3", sub: "otkrytki", title: "Пряник-открытка №3", unit: "за штуку", noMin: true, onlyGiftBox: true, designMode: "illustration",
           desc: "Большой выбор иллюстраций, подборку картинок пришлю в чате.",
           img: "img/ny/otkrytki-3.jpg",
           shapes: [{ name: "Открытка", sizes: [{ s: "стандарт", p: null }] }],
@@ -174,15 +171,10 @@ window.SITE = {
           shapes: [{ name: "Мини", sizes: [{ s: "мини", p: null }] }],
           giftBoxPrice: 50 },
 
-        // --- Раскраски ---
-        { id: "ny-raskraski-1", sub: "raskraski", title: "Пряник-раскраска №1", unit: "за штуку", noMin: true, designMode: "illustration",
-          desc: "Пряник с контуром, палитра пищевых красок и кисточка.",
-          img: "img/ny/raskraski-1.jpg",
-          shapes: [{ name: "Раскраска", sizes: [{ s: "8,5×10,5 см", p: 250 }] }],
-          noOptions: true },
-        { id: "ny-raskraski-2", sub: "raskraski", title: "Пряник-раскраска №2", unit: "за штуку", noMin: true, designMode: "illustration",
-          desc: "Пряник с контуром, палитра пищевых красок и кисточка.",
-          img: "img/ny/raskraski-2.jpg",
+        // --- Раскраски (объединено в 1 позицию с каруселью) ---
+        { id: "ny-raskraski", sub: "raskraski", title: "Пряник-раскраска", unit: "за штуку", noMin: true, designMode: "illustration",
+          desc: "Пряник с контуром, палитра пищевых красок и кисточка. Большой выбор иллюстраций, подборку картинок пришлю в чате.",
+          imgs: ["img/ny/raskraski-1.jpg", "img/ny/raskraski-2.jpg"],
           shapes: [{ name: "Раскраска", sizes: [{ s: "8,5×10,5 см", p: 250 }] }],
           noOptions: true },
 
@@ -290,6 +282,35 @@ window.SITE = {
           img: "img/works/mk.jpg",
           shapes: [{ name: "Мастеркласс", sizes: [{ s: "Для детей", p: 650 }, { s: "Для взрослых", p: 650 }] }] }
       ]
+    },
+
+    {
+      id: "extra",
+      title: "Доп. товары",
+      from: "от 70 ₽",
+      lead: "Леденцы и печать на сахарной бумаге для ваших тортов и праздников.",
+      products: [
+        { id: "ex-paper", title: "Печать на сахарной бумаге", unit: "за лист", noMin: true, noOptions: true, designMode: "illustration",
+          desc: "Пищевая печать вашей картинки или надписи на сахарной бумаге.",
+          shape: "rect",
+          shapes: [{ name: "Лист", sizes: [{ s: "А4", p: null }] }] },
+        { id: "ex-lollies", title: "Леденцы", unit: "за штуку", noMin: true, noOptions: true, noDesign: true,
+          desc: "Прозрачные и цветные леденцы на палочке.",
+          shape: "circle",
+          shapes: [{ name: "Леденец", sizes: [{ s: "стандарт", p: 70 }] }] },
+        { id: "ex-lollies-pic", title: "Леденцы с картинкой", unit: "за штуку", noMin: true, noOptions: true, designMode: "illustration",
+          desc: "Леденцы на палочке с вашей картинкой или логотипом внутри.",
+          shape: "circle",
+          shapes: [{ name: "Леденец", sizes: [{ s: "стандарт", p: 80 }] }] }
+      ]
+    },
+
+    {
+      id: "custom",
+      title: "Свой вариант",
+      from: "по вашей идее",
+      lead: "Не нашли нужный вариант в каталоге? Опишите идею или пришлите образец, сделаю пряники под ваш запрос.",
+      isCustomForm: true
     },
 
     // --- АРХИВ (archived: true - скрыто с сайта, можно включить в любой момент) ---

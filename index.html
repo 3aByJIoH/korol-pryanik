@@ -20,7 +20,7 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Prata&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@500&family=Kurale&family=Lobster&family=Golos+Text:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 <header class="top">
@@ -52,10 +52,10 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
 
   <section class="trust" aria-label="Преимущества мастерской">
     <ul class="trust-list">
-      <li><b>10+ лет</b><span>работаем в Майкопе</span></li>
+      <li><b>10+&nbsp;лет</b><span>работаем в&nbsp;Майкопе</span></li>
       <li><b>Натуральный состав</b><span>мёд, сливочное масло, специи</span></li>
-      <li><b>От 1 набора до 1 000 шт</b><span>под ваш повод и дату</span></li>
-      <li><b>Чек или договор ИП</b><span>для частных и компаний</span></li>
+      <li><b>От&nbsp;1&nbsp;набора до&nbsp;1&nbsp;000&nbsp;шт</b><span>под ваш повод и&nbsp;дату</span></li>
+      <li><b>Чек или договор&nbsp;ИП</b><span>для частных и&nbsp;компаний</span></li>
     </ul>
   </section>
 
@@ -65,24 +65,18 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
       <p class="cats-hint">Выберите повод:</p>
     </div>
     <div class="chips" role="tablist" data-chips></div>
-    <div class="occasion-head">
-      <p class="occ-lead" data-occ-lead></p>
-      <span class="occ-from" data-occ-from></span>
+    <div class="occ-bar" data-occ-bar>
+      <div class="occasion-head">
+        <div class="occ-title-wrap">
+          <span class="season-tag" data-season-tag hidden>Сезонная коллекция</span>
+          <p class="occ-lead" data-occ-lead></p>
+        </div>
+        <span class="occ-from" data-occ-from></span>
+      </div>
+      <div class="subchips" data-subchips hidden></div>
     </div>
-    <div class="subchips" data-subchips hidden></div>
     <div class="direct-cta" data-direct-cta hidden></div>
     <div class="grid" data-grid></div>
-    <div class="custom-banner">
-      <div>
-        <b>Не нашли нужный вариант?</b>
-        <p>Пришлите фото, идею или логотип, сделаю пряники под ваш запрос.</p>
-      </div>
-      <button class="btn" type="button" data-own>Прислать свой вариант</button>
-    </div>
-    <div class="extras">
-      <h3>Дополнительно</h3>
-      <ul data-extras></ul>
-    </div>
   </section>
 
   <section class="steps" id="steps">
@@ -91,9 +85,11 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
   </section>
 
   <section class="terms" id="terms">
-    <h2>Как получить заказ</h2>
-    <dl data-terms></dl>
-    <div class="ingredients" data-ingredients></div>
+    <div class="terms-in">
+      <h2>Как получить заказ</h2>
+      <dl data-terms></dl>
+      <div class="ingredients" data-ingredients></div>
+    </div>
   </section>
 
   <section class="about" id="about">
@@ -112,11 +108,13 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
   </section>
 
   <section class="contacts" id="contacts">
-    <h2>Написать мне</h2>
-    <p class="contacts-sub">Отвечаю лично. Напишите в удобный мессенджер, помогу выбрать вариант и посчитаю стоимость.</p>
-    <div class="contact-btns" data-contacts></div>
-    <p class="contact-line"><a data-phone href="#"></a></p>
-    <p class="muted"><span data-address></span> · частная мастерская, работаю под заказ</p>
+    <div class="contacts-card">
+      <h2>Написать мне</h2>
+      <p class="contacts-sub">Отвечаю лично. Напишите в удобный мессенджер, помогу выбрать вариант и посчитаю стоимость.</p>
+      <div class="contact-btns" data-contacts></div>
+      <p class="contact-line"><a data-phone href="#"></a></p>
+      <p class="contacts-addr"><span data-address></span> · частная мастерская, работаю под заказ</p>
+    </div>
   </section>
 </main>
 
@@ -199,7 +197,7 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
   <div class="cookie-btns"><button class="btn btn-sm" type="button" data-cookie-yes>Принять</button><button class="cookie-no" type="button" data-cookie-no>Отказаться</button></div>
 </div>
 
-<script src="data.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="data.js?v=27"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
