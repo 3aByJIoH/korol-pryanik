@@ -86,22 +86,22 @@ main>section{max-width:1100px;margin:0 auto;padding:44px 18px}
   .hero-actions .btn{width:100%}
 }
 
-/* Полоса доверия (4 факта) — тёмный шоколадный акцент для визуального ритма */
+/* Полоса доверия (4 факта) — светлая кремовая подложка с белыми плашками (без тёмных пятен) */
 main>section.trust{padding-top:6px;padding-bottom:32px}
-.trust-list{list-style:none;margin:0;padding:20px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
-  background:var(--choc);color:var(--icing);border-radius:20px;box-shadow:0 12px 30px rgba(54,32,22,.14)}
-.trust-list li{display:flex;flex-direction:column;gap:3px;padding-left:16px;border-left:1px solid rgba(235,211,178,.22)}
-.trust-list li:first-child{padding-left:0;border-left:0}
-.trust-list b{font-weight:600;font-size:15.5px;color:#F3CFA0}
-.trust-list span{font-size:13.5px;color:rgba(255,252,248,.82);line-height:1.35}
+.trust-list{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  background:var(--dough-2);border:1px solid var(--dough);border-radius:20px}
+.trust-list li{display:flex;flex-direction:column;gap:3px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.trust-list b{font-weight:600;font-size:15.5px;color:var(--honey-d)}
+.trust-list span{font-size:13.5px;color:var(--soft);line-height:1.35}
 @media (max-width:820px){
-  .trust-list{grid-template-columns:1fr 1fr;gap:14px 12px;padding:16px;text-align:center}
-  .trust-list li{padding-left:0;border-left:0;align-items:center}
+  .trust-list{grid-template-columns:1fr 1fr;gap:8px;padding:10px;text-align:center}
+  .trust-list li{align-items:center;padding:12px 10px}
 }
 @media (max-width:355px){
-  .trust-list{padding:14px 12px;gap:12px 10px}
-  .trust-list b{font-size:14.5px}
-  .trust-list span{font-size:12.5px}
+  .trust-list{padding:8px;gap:6px}
+  .trust-list li{padding:10px 8px}
+  .trust-list b{font-size:14px}
+  .trust-list span{font-size:12px}
 }
 
 /* Каталог: компактные плитки категорий (ровно 8 штук = 4x2 / 2x4) */
@@ -297,17 +297,17 @@ main>section.terms{max-width:none;background:var(--dough-2);padding-left:0;paddi
 .review-item{scroll-snap-align:start;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--dough-2);cursor:zoom-in;aspect-ratio:3/4}
 .review-item img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* Контакты — финальная шоколадная карточка в пару к верхней полосе */
+/* Контакты — светлая кремовая карточка с медовым акцентом (в едином стиле с «Условиями») */
 .contacts{border-top:0;padding-top:12px!important}
-.contacts-card{background:var(--choc);color:var(--icing);border-radius:24px;padding:34px 32px;box-shadow:0 14px 34px rgba(54,32,22,.16)}
-.contacts-card h2{color:var(--icing);margin-bottom:10px}
-.contacts-sub{margin:0 0 22px;color:rgba(255,252,248,.82);max-width:50ch}
+.contacts-card{background:var(--dough-2);color:var(--choc);border:1px solid var(--dough);border-top:3px solid var(--honey);border-radius:22px;padding:32px}
+.contacts-card h2{color:var(--choc);margin-bottom:10px}
+.contacts-sub{margin:0 0 22px;color:var(--soft);max-width:50ch}
 .contact-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
-.contacts-card .btn-ghost{color:var(--icing);box-shadow:inset 0 0 0 1.5px rgba(235,211,178,.55)}
-.contacts-card .btn-ghost:hover{background:var(--icing);color:var(--choc);box-shadow:none}
+.contacts-card .btn-ghost{background:var(--surface);color:var(--choc);box-shadow:inset 0 0 0 1.5px var(--dough)}
+.contacts-card .btn-ghost:hover{background:var(--choc);color:var(--icing);box-shadow:none}
 .contact-line{margin:0 0 4px;font:400 28px/1.2 var(--display)}
-.contact-line a{text-decoration:none;color:#F3CFA0}
-.contacts-addr{margin:0;color:rgba(255,252,248,.68);font-size:14.5px}
+.contact-line a{text-decoration:none;color:var(--honey-d)}
+.contacts-addr{margin:0;color:var(--soft);font-size:14.5px}
 @media (max-width:560px){
   .contacts-card{padding:26px 20px;border-radius:20px}
   .contact-btns .btn{flex:1;min-width:130px}

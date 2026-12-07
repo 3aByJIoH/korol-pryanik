@@ -76,7 +76,7 @@ window.SITE = {
       seasonLabel: "Сезон",
       title: "Новогодние пряники",
       cover: "img/ny/nabory-2.jpg",
-      from: "от 220 ₽",
+      from: "от 60 ₽",
       lead: "Наборы, корпоративные подарки, открытки, раскраски и роспись к празднику.",
       defaultSub: "nabory",
       subcats: [
@@ -106,22 +106,15 @@ window.SITE = {
           shapes: [{ name: "Мухомор", sizes: [{ s: "10 см", p: 270 }] }],
           giftBoxPrice: 50 },
 
-        // --- Корпоративные ---
-        { id: "ny-corp-1", sub: "corp", title: "Корпоративный №1", unit: "за штуку",
-          desc: "С вашим логотипом или пожеланием.",
-          img: "img/ny/corp-1.jpg",
-          shapes: [{ name: "Пряник", sizes: [{ s: "стандарт", p: null }] }],
-          giftBoxPrice: 50 },
-        { id: "ny-corp-2", sub: "corp", title: "Корпоративный №2", unit: "за штуку",
-          desc: "С вашим логотипом или пожеланием.",
-          img: "img/ny/corp-2.jpg",
-          shapes: [{ name: "Пряник", sizes: [{ s: "стандарт", p: null }] }],
-          giftBoxPrice: 50 },
-        { id: "ny-corp-3", sub: "corp", title: "Корпоративный №3", unit: "за штуку",
-          desc: "С вашим логотипом или пожеланием.",
-          img: "img/ny/corp-3.jpg",
-          shapes: [{ name: "Пряник", sizes: [{ s: "стандарт", p: null }] }],
-          giftBoxPrice: 50 },
+        // --- Корпоративные (без палочки/пакетика/коробки, дизайн индивидуальный) ---
+        { id: "ny-corp-round", sub: "corp", title: "Корпоративный круглый", unit: "за штуку", noOptions: true,
+          desc: "С вашим логотипом или пожеланием. Дизайн обычно индивидуальный.",
+          imgs: ["img/ny/corp-1.jpg", "img/ny/corp-3.jpg"],
+          shapes: [{ name: "Круг", sizes: [{ s: "7 см", p: 130 }, { s: "8 см", p: 140 }] }] },
+        { id: "ny-corp-ball", sub: "corp", title: "Корпоративный ёлочный шар", unit: "за штуку", noOptions: true,
+          desc: "С вашим логотипом или пожеланием. Дизайн обычно индивидуальный.",
+          imgs: ["img/ny/corp-2.jpg", "img/ny/corp-4.jpg"],
+          shapes: [{ name: "Ёлочный шар", sizes: [{ s: "8 см", p: 150 }] }] },
 
         // --- Наборы ---
         { id: "ny-nabory-1", sub: "nabory", title: "Набор «Зима»", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
@@ -152,23 +145,17 @@ window.SITE = {
           shapes: [{ name: "Открытка", sizes: [{ s: "стандарт", p: null }] }],
           giftBoxPrice: 50 },
 
-        // --- Контурные (первые два фото каруселью, третье отдельно - мини-пряники) ---
-        { id: "ny-kontur-1", sub: "kontur", title: "Контурные пряники", unit: "за штуку", noDesign: true,
-          desc: "Ёлочка, шарик, человечек и другие формы. Размер и форму можно выбрать при заказе.",
-          notePlaceholder: "какие фигурки и сколько штук (например: 5 ёлочек, 5 шариков)…",
-          imgs: ["img/ny/kontur-1.jpg", "img/ny/kontur-2.jpg"],
+        // --- Контурные (объединены в одну карусель: выбор формы и размера с пересчётом цены) ---
+        { id: "ny-kontur", sub: "kontur", title: "Контурные пряники", unit: "за штуку", noDesign: true,
+          desc: "Ёлочка, домик, человечек и другие формы. Размер и форму можно выбрать при заказе.",
+          notePlaceholder: "какие фигурки и сколько штук (например: 5 ёлочек, 5 домиков)…",
+          imgs: ["img/ny/kontur-1.jpg", "img/ny/kontur-2.jpg", "img/ny/kontur-3.jpg"],
           shapes: [
-            { name: "Ёлочка", sizes: [{ s: "Маленький", p: null }, { s: "Большой", p: null }] },
-            { name: "Шарик", sizes: [{ s: "Маленький", p: null }, { s: "Большой", p: null }] },
-            { name: "Человечек", sizes: [{ s: "Маленький", p: null }, { s: "Большой", p: null }] },
-            { name: "Ассорти", sizes: [{ s: "Маленький", p: null }, { s: "Большой", p: null }] }
+            { name: "Ёлочка", sizes: [{ s: "Мини 5 см", p: 60 }, { s: "Большой 9-11 см", p: 130 }] },
+            { name: "Домик", sizes: [{ s: "Мини 5 см", p: 60 }, { s: "Большой 9-11 см", p: 130 }] },
+            { name: "Человечек", sizes: [{ s: "Мини 5 см", p: 60 }, { s: "Большой 9-11 см", p: 130 }] },
+            { name: "Ассорти", sizes: [{ s: "Мини 5 см", p: 60 }, { s: "Большой 9-11 см", p: 130 }] }
           ],
-          giftBoxPrice: 50 },
-        { id: "ny-kontur-mini", sub: "kontur", title: "Мини-пряники", unit: "за штуку", noDesign: true,
-          desc: "Маленькие контурные пряники разных форм.",
-          notePlaceholder: "какие фигурки и сколько штук нужно…",
-          img: "img/ny/kontur-3.jpg",
-          shapes: [{ name: "Мини", sizes: [{ s: "мини", p: null }] }],
           giftBoxPrice: 50 },
 
         // --- Раскраски (объединено в 1 позицию с каруселью) ---
@@ -178,15 +165,11 @@ window.SITE = {
           shapes: [{ name: "Раскраска", sizes: [{ s: "8,5×10,5 см", p: 250 }] }],
           noOptions: true },
 
-        // --- Наборы для саморосписи ---
-        { id: "ny-samorospis-1", sub: "samorospis", title: "Набор для саморосписи №1", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
+        // --- Наборы для саморосписи (объединено в 1 карусель) ---
+        { id: "ny-samorospis", sub: "samorospis", title: "Набор для саморосписи", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
           desc: "Пряники, глазурь и посыпки в коробочке.",
-          img: "img/ny/samorospis-1.jpg",
-          shapes: [{ name: "Набор", sizes: [{ s: "3 пряника, 4 цвета глазури", p: 500 }, { s: "5 пряников, 6 цветов", p: 650 }] }] },
-        { id: "ny-samorospis-2", sub: "samorospis", title: "Набор для саморосписи №2", unit: "за набор", noMin: true, noOptions: true, noDesign: true,
-          desc: "Пряники, глазурь и посыпки в коробочке.",
-          img: "img/ny/samorospis-2.jpg",
-          shapes: [{ name: "Набор", sizes: [{ s: "стандарт", p: 650 }] }] }
+          imgs: ["img/ny/samorospis-1.jpg", "img/ny/samorospis-2.jpg"],
+          shapes: [{ name: "Набор", sizes: [{ s: "3 пряника", p: 500 }, { s: "5 пряников", p: 650 }] }] }
       ]
     },
 
@@ -215,18 +198,13 @@ window.SITE = {
       from: "от 130 ₽",
       lead: "Корпоративные подарки клиентам и коллегам. Пришлите логотип, перенесу его на пряник.",
       products: [
-        { id: "logo-flat", title: "Пряник с логотипом", unit: "за штуку",
-          desc: "Ваш логотип на круглом прянике или ёлочном шаре.",
-          img: "img/works/logo-circle.jpg",
+        { id: "logo-flat", title: "Пряник с логотипом", unit: "за штуку", onlyGiftBox: true,
+          desc: "Ваш логотип на круглом или квадратном прянике. Упакованы в пакетик с лентой.",
+          imgs: ["img/works/logo-circle.jpg", "img/works/logo-anglo.jpg"],
           shapes: [
             { name: "Круг", sizes: [{ s: "7 см", p: 130 }, { s: "8 см", p: 140 }] },
-            { name: "Ёлочный шар", sizes: [{ s: "7 см", p: 140 }, { s: "8 см", p: 150 }] }
+            { name: "Квадрат", sizes: [{ s: "7,5 см", p: 140 }] }
           ],
-          giftBoxPrice: 50 },
-        { id: "logo-shape", title: "Пряник по форме логотипа", unit: "за штуку",
-          desc: "Пряник вырезаю по контуру вашего логотипа.",
-          shape: "rect",
-          shapes: [{ name: "По форме логотипа", sizes: [{ s: "10 см", p: 200 }] }],
           giftBoxPrice: 50 }
       ]
     },
