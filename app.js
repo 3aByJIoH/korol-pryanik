@@ -209,7 +209,7 @@
     const a = pricesOf(p);
     if (!a.length) return "цена уточняется";
     const mn = Math.min(...a), mx = Math.max(...a);
-    const prefix = mn < mx ? "от " : "";
+    const prefix = (mn < mx || p.priceFrom) ? "от " : "";
     return `${prefix}${fmtP(mn)} ₽ <small>${p.unit}${minOf(p) ? `, от ${minOf(p)} шт` : ""}</small>`;
   };
 
@@ -478,7 +478,7 @@
       `<button type="button" class="pill" data-sh="${i}" aria-pressed="${i === cfg.sh}">${x.name}</button>`).join("")}</div></div>`;
     if (sh.sizes.length > 1 || sh.sizes[0].p != null) {
       h += `<div class="cfg-group"><span class="cfg-label">${p.sizeLabel || "Размер"}</span><div class="cfg-pills">${sh.sizes.map((z, i) =>
-        `<button type="button" class="pill" data-sz="${i}" aria-pressed="${i === cfg.sz}">${z.s}<small>${z.p == null ? "уточнить" : fmtP(z.p) + " ₽"}</small></button>`).join("")}</div></div>`;
+        `<button type="button" class="pill" data-sz="${i}" aria-pressed="${i === cfg.sz}">${z.s}<small>${z.p == null ? "уточнить" : (p.priceFrom ? "от " : "") + fmtP(z.p) + " ₽"}</small></button>`).join("")}</div></div>`;
     }
     $("[data-config]").innerHTML = h;
   }
@@ -493,11 +493,11 @@
     const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], bx = boxExtraPrice();
     const q = +form.qty.value || 0, el = $("[data-estimate]");
     if (sz.p == null) { el.innerHTML = `<b>Цена уточняется</b><small>Назову точную стоимость в чате.</small>`; return; }
-    const unit = sz.p + bx;
+    const unit = sz.p + bx, pref = work.priceFrom ? "от " : "";
     const mn = minOf(work), low = mn && q && q < mn ? `<span class="est-warn">Минимальный заказ ${mn} штук</span>` : "";
     el.innerHTML = q
-      ? `<b>Примерно: ${fmtP(q)} × ${fmtP(unit)} ₽ = ${fmtP(q * unit)} ₽</b>${low}<small>Сумма примерная, точную назову в чате.</small>`
-      : `<b>${fmtP(unit)} ₽ ${work.unit}</b><small>Укажите количество, и я посчитаю сумму.</small>`;
+      ? `<b>Примерно: ${fmtP(q)} × ${pref}${fmtP(unit)} ₽ = ${pref}${fmtP(q * unit)} ₽</b>${low}<small>Сумма примерная, точную назову в чате.</small>`
+      : `<b>${pref}${fmtP(unit)} ₽ ${work.unit}</b><small>Укажите количество, и я посчитаю сумму.</small>`;
   }
 
   $("[data-config]").addEventListener("click", (e) => {
@@ -557,7 +557,7 @@
     if (!work.noDesign && f.design) lines.push(`Рисунок: ${f.design.value}`);
     if (q) lines.push(`Количество: ${q} ${u === "набор" ? "наб." : u}`);
     if (sz.p == null) lines.push("Цена: уточнить в чате");
-    else { lines.push(`${fmtP(sz.p + bx)} р/${u}`); if (q) lines.push(`Сумма: примерно ${fmtP(q * (sz.p + bx))} р`); }
+    else { const pref = work.priceFrom ? "от " : ""; lines.push(`${pref}${fmtP(sz.p + bx)} р/${u}`); if (q) lines.push(`Сумма: примерно ${pref}${fmtP(q * (sz.p + bx))} р`); }
     if (f.date.value) lines.push(`Нужно к: ${fmtDate(f.date.value)}`);
     if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
     if (src) lines.push("", `(Откуда узнали: ${SRC_NAMES[src] || src})`);
