@@ -3,10 +3,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // Откуда пришёл человек: ?src=qr на наклейке, ?src=vk в группе и т.д. Попадает в текст заявки.
-  const src = new URLSearchParams(location.search).get("src");
-  const SRC_NAMES = { qr: "QR на коробке", vk: "ВКонтакте", maps: "Яндекс Карты", wa: "WhatsApp" };
-
   // ---------- Статистика (только после согласия на cookie) ----------
   function goal(name) { try { if (window.ym && S.metrika) ym(S.metrika, "reachGoal", name); } catch (e) {} }
   function loadMetrika() {
@@ -196,14 +192,22 @@
       <span class="cat-pic" aria-hidden="true">${catPic(o)}</span><span class="cat-meta">${o.seasonal ? `<span class="cat-badge">${o.seasonLabel || "Сезон"}</span>` : ""}<span class="cat-t">${o.title}</span><span class="cat-p">${o.from}</span></span></button>`).join("");
 
   function writeCustom() {
-    const lines = [`Здравствуйте, ${S.master}! Пишу с сайта.`, S.custom.text];
-    if (src) lines.push(`(Откуда узнали: ${SRC_NAMES[src] || src})`);
+    const lines = [`Здравствуйте, ${S.master}! Пишу с сайта.`, "", S.custom.text];
     goal("custom_wa");
-    window.open(`https://wa.me/${S.contacts.whatsapp}?text=` + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+    openWhatsApp(lines.join("\n"));
   }
 
   const fmtP = (n) => n.toLocaleString("ru-RU");
-  const pricesOf = (p) => p.shapes.flatMap((x) => x.sizes.map((z) => z.p)).filter((v) => v != null);
+  const fmtSht = (n) => {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return `${n} штука`;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} штуки`;
+    return `${n} штук`;
+  };
+  const pricesOf = (p) => {
+    if (p.multiItems && p.multiItems.length) return p.multiItems.map((x) => x.p).filter((v) => v != null);
+    return (p.shapes || []).flatMap((x) => x.sizes.map((z) => z.p)).filter((v) => v != null);
+  };
   const minOf = (p) => p.noMin ? 0 : (p.min || (p.unit === "за штуку" ? S.minOrder || 0 : 0));
   const fromText = (p) => {
     const a = pricesOf(p);
@@ -250,7 +254,7 @@
       <article class="card prod-card" style="--i:${idx}">
         ${renderPic(p)}
         <div class="body"><h3>${p.title}</h3><p class="prod-desc">${p.desc}</p>
-          ${p.shapes.length > 1 ? `<p class="prod-opts">Формы: ${p.shapes.map((x) => x.name.toLowerCase()).join(", ")}</p>` : ""}
+          ${p.shapes && p.shapes.length > 1 ? `<p class="prod-opts">Формы: ${p.shapes.map((x) => x.name.toLowerCase()).join(", ")}</p>` : ""}
           <p class="base-from">${fromText(p)}</p>
           <button class="btn" data-prod="${i}">Выбрать</button></div>
       </article>`).join("");
@@ -287,7 +291,7 @@
     const occ = activeOccasions.find((o) => o.id === b.dataset.id);
     if (occ && occ.isCustomForm) {
       goal("occasion_custom");
-      open({ title: "Свой вариант", desc: occ.lead }, null, false);
+      open({ title: "Свой вариант", desc: occ.lead, noOptions: true }, null, false, true);
       return;
     }
     show(b.dataset.id); goal("occasion_" + b.dataset.id);
@@ -394,7 +398,9 @@
   // ---------- Окно заявки ----------
   const modal = $("[data-modal]"), form = $("[data-form]");
   const mPic = $("[data-m-pic]"), optsField = $("[data-opts]"), checksRow = $("[data-checks-row]"), designList = $("[data-design-list]");
-  let work = null, extra = null, isBase = false, cfg = { sh: 0, sz: 0 };
+  const customFields = $("[data-custom-fields]"), qtyRow = $("[data-qty-row]"), qtyLabelEl = $("[data-qty-label]"), dateLabelEl = $("[data-date-label]");
+  const altHint = $("[data-alt-hint]");
+  let work = null, extra = null, isBase = false, isCustom = false, cfg = { sh: 0, sz: 0 }, multiQty = [];
 
   function renderDesignOptions(w) {
     if (w && w.designMode === "illustration") {
@@ -409,8 +415,8 @@
       <label class="radio"><input type="radio" name="design" value="только надпись, без картинки"><span>Только надпись<small>текст напишите ниже</small></span></label>`;
   }
 
-  function renderCheckOptions(w, mk, ex) {
-    if (mk || ex || (w && w.noOptions)) {
+  function renderCheckOptions(w, mk, ex, customMode) {
+    if (mk || ex || customMode || (w && w.noOptions)) {
       optsField.hidden = true;
       checksRow.innerHTML = "";
       return;
@@ -428,10 +434,13 @@
       <label class="check-opt"><input type="checkbox" name="opt_box" data-box-price="${giftP}"><span>Подарочная коробка <small>+${fmtP(giftP)} ₽</small></span></label>`;
   }
 
-  function open(w, ex, base) {
-    work = w; extra = ex || null; isBase = !!base; cfg = { sh: 0, sz: 0 };
+  function open(w, ex, base, customMode) {
+    work = w; extra = ex || null; isBase = !!base; isCustom = !!customMode;
+    cfg = { sh: 0, sz: 0 };
+    multiQty = (isBase && w && w.multiItems) ? w.multiItems.map(() => 0) : [];
     form.reset();
-    $("[data-m-occ]").textContent = extra ? "Дополнительно" : current.title;
+    if (altHint) { altHint.hidden = true; altHint.textContent = ""; }
+    $("[data-m-occ]").textContent = extra ? "Дополнительно" : isCustom ? "Индивидуальный заказ" : current.title;
     $("[data-m-title]").textContent = extra ? extra : (w ? w.title : "Свой вариант");
 
     const wImgs = imgsOf(w);
@@ -445,13 +454,15 @@
       mPic.onclick = null;
     }
 
-    const mk = !extra && !!current.mk;
-    form.querySelector("[data-size]").hidden = mk || isBase;
+    const mk = !extra && !isCustom && !!current.mk;
+    const isMulti = isBase && !!(w && w.multiItems && w.multiItems.length);
+    if (customFields) customFields.hidden = !isCustom;
+    form.querySelector("[data-size]").hidden = mk || isBase || isCustom;
     const showDesign = isBase && !w.noDesign;
     form.querySelector("[data-design]").hidden = !showDesign;
     if (showDesign) renderDesignOptions(w);
 
-    renderCheckOptions(w, mk, extra);
+    renderCheckOptions(w, mk, extra, isCustom);
 
     const sub = $("[data-m-sub]");
     const subText = w && w.desc ? w.desc : "";
@@ -460,19 +471,47 @@
 
     form.note.placeholder = (w && w.notePlaceholder) || "надпись, цвета, какие фигурки нужны…";
 
-    $("[data-config]").hidden = !isBase;
+    const showConfig = isBase && !(w && w.hideConfig);
+    $("[data-config]").hidden = !showConfig;
     $("[data-estimate]").hidden = !isBase;
-    if (isBase) { renderConfig(); estimate(); }
+    if (isBase) {
+      if (showConfig) renderConfig();
+      else $("[data-config]").innerHTML = "";
+      estimate();
+    }
+
+    if (qtyLabelEl) qtyLabelEl.hidden = isMulti;
+    if (qtyRow) qtyRow.classList.toggle("is-single", isMulti);
+    if (dateLabelEl) dateLabelEl.firstChild.textContent = isCustom ? "Дата" : "На когда";
 
     form.qty.placeholder = mk ? "сколько человек" : isBase && minOf(w) ? `от ${minOf(w)}` : "например, 20";
-    form.qty.closest("label").firstChild.textContent = (isBase && w.qtyLabel) || (isBase && w.unit === "за набор" ? "Сколько наборов" : mk ? "Сколько человек" : "Сколько штук");
+    form.qty.closest("label").firstChild.textContent = isCustom
+      ? "Количество"
+      : ((isBase && w.qtyLabel) || (isBase && w.unit === "за набор" ? "Сколько наборов" : mk ? "Сколько человек" : "Сколько штук"));
     if (modal.hidden) pushOverlay("modal");
     modal.hidden = false; document.body.style.overflow = "hidden";
     goal("want_open");
   }
 
   function renderConfig() {
-    const p = work, sh = p.shapes[cfg.sh];
+    const p = work;
+    if (p.multiItems && p.multiItems.length) {
+      $("[data-config]").innerHTML = `<div class="cfg-group"><span class="cfg-label">Варианты и количество</span><div class="multi-list">${
+        p.multiItems.map((it, i) => `
+          <div class="multi-item" data-multi-row="${i}" data-active="${multiQty[i] > 0}">
+            <div class="multi-info">
+              <span class="multi-name">${it.name}</span>
+              <span class="multi-meta">${it.sub ? it.sub + " · " : ""}${fmtP(it.p)} ₽/шт</span>
+            </div>
+            <div class="multi-qty">
+              <input type="number" min="0" inputmode="numeric" placeholder="0" data-multi-idx="${i}" value="${multiQty[i] || ""}" aria-label="${it.name}">
+              <span>шт</span>
+            </div>
+          </div>`).join("")
+      }</div></div>`;
+      return;
+    }
+    const sh = p.shapes[cfg.sh];
     let h = "";
     if (p.shapes.length > 1) h += `<div class="cfg-group"><span class="cfg-label">Форма</span><div class="cfg-pills">${p.shapes.map((x, i) =>
       `<button type="button" class="pill" data-sh="${i}" aria-pressed="${i === cfg.sh}">${x.name}</button>`).join("")}</div></div>`;
@@ -490,21 +529,69 @@
 
   function estimate() {
     if (!isBase) return;
-    const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], bx = boxExtraPrice();
-    const q = +form.qty.value || 0, el = $("[data-estimate]");
+    const el = $("[data-estimate]"), bx = boxExtraPrice();
+    if (work.multiItems && work.multiItems.length) {
+      const chosen = work.multiItems.map((it, i) => ({ it, q: multiQty[i] || 0 })).filter((x) => x.q > 0);
+      const totalQty = chosen.reduce((s, x) => s + x.q, 0);
+      const mn = minOf(work);
+      if (!totalQty) {
+        const mnP = Math.min(...work.multiItems.map((x) => x.p));
+        el.innerHTML = `<b>от ${fmtP(mnP)} ₽ ${work.unit}</b><small>Укажите количество нужных пряников, и я посчитаю сумму.</small>`;
+        return;
+      }
+      const totalSum = chosen.reduce((s, x) => s + x.q * (x.it.p + bx), 0);
+      const parts = chosen.map((x) => `${fmtP(x.q)} × ${fmtP(x.it.p + bx)} ₽`).join(" + ");
+      const low = mn && totalQty < mn ? `<span class="est-warn">Минимальный заказ ${fmtSht(mn)}</span>` : "";
+      el.innerHTML = `<b>Итого: ${parts} = ${fmtP(totalSum)} ₽</b>${low}`;
+      return;
+    }
+
+    const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz];
+    const q = +form.qty.value || 0;
     if (sz.p == null) { el.innerHTML = `<b>Цена уточняется</b><small>Назову точную стоимость в чате.</small>`; return; }
     const unit = sz.p + bx, pref = work.priceFrom ? "от " : "";
-    const mn = minOf(work), low = mn && q && q < mn ? `<span class="est-warn">Минимальный заказ ${mn} штук</span>` : "";
+    const mn = minOf(work), low = mn && q && q < mn ? `<span class="est-warn">Минимальный заказ ${fmtSht(mn)}</span>` : "";
+    if (work.smallGroupThreshold && work.smallGroupFee) {
+      if (!q) {
+        el.innerHTML = `<b>${pref}${fmtP(unit)} ₽ ${work.unit}</b><small>От ${work.smallGroupThreshold} человек. Менее ${work.smallGroupThreshold} чел - плюс ${fmtP(work.smallGroupFee)} ₽ за проведение МК.</small>`;
+        return;
+      }
+      if (q < work.smallGroupThreshold) {
+        const total = q * unit + work.smallGroupFee;
+        el.innerHTML = `<b>Итого: ${fmtP(q)} × ${pref}${fmtP(unit)} ₽ + ${fmtP(work.smallGroupFee)} ₽ (проведение МК) = ${pref}${fmtP(total)} ₽</b>${low}`;
+        return;
+      }
+      el.innerHTML = `<b>Итого: ${fmtP(q)} × ${pref}${fmtP(unit)} ₽ = ${pref}${fmtP(q * unit)} ₽</b>${low}`;
+      return;
+    }
     el.innerHTML = q
-      ? `<b>Примерно: ${fmtP(q)} × ${pref}${fmtP(unit)} ₽ = ${pref}${fmtP(q * unit)} ₽</b>${low}<small>Сумма примерная, точную назову в чате.</small>`
+      ? `<b>Итого: ${fmtP(q)} × ${pref}${fmtP(unit)} ₽ = ${pref}${fmtP(q * unit)} ₽</b>${low}`
       : `<b>${pref}${fmtP(unit)} ₽ ${work.unit}</b><small>Укажите количество, и я посчитаю сумму.</small>`;
   }
 
   $("[data-config]").addEventListener("click", (e) => {
-    const b = e.target.closest(".pill"); if (!b) return;
-    if (b.dataset.sh != null) { cfg.sh = +b.dataset.sh; cfg.sz = 0; }
-    if (b.dataset.sz != null) cfg.sz = +b.dataset.sz;
-    renderConfig(); estimate();
+    const b = e.target.closest(".pill");
+    if (b) {
+      if (b.dataset.sh != null) { cfg.sh = +b.dataset.sh; cfg.sz = 0; }
+      if (b.dataset.sz != null) cfg.sz = +b.dataset.sz;
+      renderConfig(); estimate();
+      return;
+    }
+    const row = e.target.closest("[data-multi-row]");
+    if (row && e.target.tagName !== "INPUT") {
+      const inp = row.querySelector("input");
+      if (inp) inp.focus();
+    }
+  });
+  $("[data-config]").addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-multi-idx]");
+    if (!inp) return;
+    const idx = +inp.dataset.multiIdx;
+    const val = Math.max(0, parseInt(inp.value, 10) || 0);
+    multiQty[idx] = val;
+    const row = inp.closest("[data-multi-row]");
+    if (row) row.dataset.active = val > 0 ? "true" : "false";
+    estimate();
   });
   checksRow.addEventListener("change", estimate);
   form.qty.addEventListener("input", estimate);
@@ -546,62 +633,140 @@
     return out;
   }
 
-  const UNIT_SHORT = { "за штуку": "шт", "за набор": "набор", "с человека": "чел" };
+  const UNIT_SHORT = { "за штуку": "шт", "за набор": "набор", "с человека": "чел", "за лист": "лист" };
   function orderCard() {
-    const f = form, sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz], bx = boxExtraPrice();
-    const u = UNIT_SHORT[work.unit] || "шт", q = +f.qty.value || 0, lines = [];
-    lines.push(`Здравствуйте, ${S.master}! Хочу сделать заказ с сайта.`, "", "Заказ:");
+    const f = form, bx = boxExtraPrice(), lines = [];
+    lines.push(`Здравствуйте, ${S.master}! Хочу сделать заказ с сайта.`, "");
+
+    if (work.multiItems && work.multiItems.length) {
+      lines.push(work.title);
+      const chosen = work.multiItems.map((it, i) => ({ it, q: multiQty[i] || 0 })).filter((x) => x.q > 0);
+      chosen.forEach((x) => lines.push(`- ${x.it.name} (${fmtP(x.it.p + bx)} р/шт): ${x.q} шт`));
+      const totalQty = chosen.reduce((s, x) => s + x.q, 0);
+      const totalSum = chosen.reduce((s, x) => s + x.q * (x.it.p + bx), 0);
+      selectedOptionsLines().forEach((l) => lines.push(l));
+      if (!work.noDesign && f.design) lines.push(`Рисунок: ${f.design.value}`);
+      if (totalQty) {
+        lines.push(`Всего: ${totalQty} шт`);
+        lines.push(`Сумма: ${fmtP(totalSum)} р`);
+      }
+      if (f.date.value) lines.push(`Нужно к: ${fmtDate(f.date.value)}`);
+      if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
+      return lines.join("\n");
+    }
+
+    const sh = work.shapes[cfg.sh], sz = sh.sizes[cfg.sz];
+    const u = UNIT_SHORT[work.unit] || "шт", q = +f.qty.value || 0;
     const sizePart = sz.s && sz.s !== "стандарт" ? `, ${sz.s}` : "";
     lines.push(`${work.title}${work.shapes.length > 1 ? ` (${sh.name.toLowerCase()})` : ""}${sizePart}`);
     selectedOptionsLines().forEach((l) => lines.push(l));
     if (!work.noDesign && f.design) lines.push(`Рисунок: ${f.design.value}`);
     if (q) lines.push(`Количество: ${q} ${u === "набор" ? "наб." : u}`);
-    if (sz.p == null) lines.push("Цена: уточнить в чате");
-    else { const pref = work.priceFrom ? "от " : ""; lines.push(`${pref}${fmtP(sz.p + bx)} р/${u}`); if (q) lines.push(`Сумма: примерно ${pref}${fmtP(q * (sz.p + bx))} р`); }
+    if (sz.p == null) {
+      lines.push("Цена: уточнить в чате");
+    } else {
+      const unit = sz.p + bx, pref = work.priceFrom ? "от " : "";
+      lines.push(`${pref}${fmtP(unit)} р/${u}`);
+      if (work.smallGroupThreshold && work.smallGroupFee) {
+        if (q && q < work.smallGroupThreshold) {
+          lines.push(`Проведение МК (менее ${work.smallGroupThreshold} чел): +${fmtP(work.smallGroupFee)} р`);
+          lines.push(`Сумма: ${pref}${fmtP(q * unit + work.smallGroupFee)} р`);
+        } else if (q) {
+          lines.push(`Сумма: ${pref}${fmtP(q * unit)} р`);
+        }
+      } else if (q) {
+        lines.push(`Сумма: ${pref}${fmtP(q * unit)} р`);
+      }
+    }
     if (f.date.value) lines.push(`Нужно к: ${fmtDate(f.date.value)}`);
     if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
-    if (src) lines.push("", `(Откуда узнали: ${SRC_NAMES[src] || src})`);
     return lines.join("\n");
   }
 
   function message() {
     if (isBase) return orderCard();
-    const f = form, mk = !extra && !!current.mk, lines = [];
-    lines.push(`Здравствуйте, ${S.master}! Пишу с сайта.`);
+    const f = form, lines = [];
+    lines.push(`Здравствуйте, ${S.master}! Пишу с сайта.`, "");
+    if (isCustom) {
+      lines.push("Свой вариант:");
+      if (f.custom_shape && f.custom_shape.value.trim()) lines.push(`Форма: ${f.custom_shape.value.trim()}`);
+      if (f.custom_size && f.custom_size.value.trim()) lines.push(`Размер: ${f.custom_size.value.trim()}`);
+      if (f.qty.value) lines.push(`Количество: ${f.qty.value}`);
+      if (f.date.value) lines.push(`Дата: ${fmtDate(f.date.value)}`);
+      if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
+      return lines.join("\n");
+    }
+    const mk = !extra && !!current.mk;
     lines.push(extra ? `Хочу заказать: ${extra}.` : mk ? "Хочу мастеркласс по росписи пряников." : `Хочу заказать: ${work ? work.title : current.title}.`);
     selectedOptionsLines().forEach((l) => lines.push(l));
     if (f.qty.value) lines.push(`${mk ? "Участников" : "Количество"}: ${f.qty.value}`);
     if (f.date.value) lines.push(`На когда: ${fmtDate(f.date.value)}`);
     if (!mk && f.size.value.trim()) lines.push(`Размер и форма: ${f.size.value.trim()}`);
     if (f.note.value.trim()) lines.push(`Пожелания: ${f.note.value.trim()}`);
-    if (src) lines.push(`(Откуда узнали: ${SRC_NAMES[src] || src})`);
     return lines.join("\n");
   }
 
-  function toast(t) { const el = $("[data-toast]"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 3500); }
-  async function copy(t) {
-    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
-      const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
-      let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} a.remove(); return ok;
+  function toast(t) { const el = $("[data-toast]"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 4000); }
+  function copyText(t) {
+    let ok = false;
+    try {
+      const a = document.createElement("textarea");
+      a.value = t;
+      a.setAttribute("readonly", "");
+      a.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+      document.body.appendChild(a);
+      a.focus();
+      a.select();
+      a.setSelectionRange(0, t.length);
+      ok = document.execCommand("copy");
+      a.remove();
+    } catch (e) {}
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+      try { navigator.clipboard.writeText(t).catch(() => {}); ok = true; } catch (e) {}
     }
+    return ok;
   }
-  const waLink = (text) => `https://wa.me/${S.contacts.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const waLink = (text) => `https://api.whatsapp.com/send?phone=${S.contacts.whatsapp}${text ? "&text=" + encodeURIComponent(text) : ""}`;
+  let waFallbackTimer = null;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && waFallbackTimer) { clearTimeout(waFallbackTimer); waFallbackTimer = null; }
+  });
+  function openWhatsApp(text) {
+    if (isMobile) {
+      copyText(text);
+      window.location.href = `whatsapp://send?phone=${S.contacts.whatsapp}&text=${encodeURIComponent(text)}`;
+      clearTimeout(waFallbackTimer);
+      waFallbackTimer = setTimeout(() => {
+        waFallbackTimer = null;
+        if (!document.hidden) window.location.href = waLink(text);
+      }, 1400);
+      return;
+    }
+    window.open(waLink(text), "_blank", "noopener");
+  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault(); goal("send_wa");
-    window.open(waLink(message()), "_blank", "noopener");
+    openWhatsApp(message());
   });
 
   const alt = [];
   if (S.contacts.max) alt.push(["max", "MAX", S.contacts.max]);
   if (S.contacts.vk) alt.push(["vk", "ВКонтакте", S.contacts.vkMessages || S.contacts.vk]);
   $("[data-alt]").innerHTML = alt.map(([k, t]) => `<button type="button" class="btn btn-ghost btn-sm" data-alt-go="${k}">${t}</button>`).join("");
-  $("[data-alt]").addEventListener("click", async (e) => {
+  $("[data-alt]").addEventListener("click", (e) => {
     const b = e.target.closest("[data-alt-go]"); if (!b) return;
     const item = alt.find((a) => a[0] === b.dataset.altGo);
-    const ok = await copy(message()); goal("send_" + item[0]);
-    toast(ok ? "Текст заявки скопирован, вставьте его в чат" : "Не получилось скопировать, напишите своими словами");
-    setTimeout(() => window.open(item[2], "_blank", "noopener"), 600);
+    const ok = copyText(message()); goal("send_" + item[0]);
+    if (altHint) {
+      altHint.textContent = ok
+        ? "Текст заявки скопирован. В открывшемся чате зажмите поле «Сообщение» → «Вставить» и отправьте."
+        : "Не получилось скопировать текст автоматически, напишите детали своими словами.";
+      altHint.hidden = false;
+    }
+    toast(ok ? "Текст заявки скопирован. В чате нажмите «Вставить»" : "Не получилось скопировать, напишите своими словами");
+    window.open(item[2], "_blank", "noopener");
   });
 
   // ---------- Общие кнопки связи ----------

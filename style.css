@@ -352,6 +352,7 @@ main>section.terms{max-width:none;background:var(--dough-2);padding-left:0;paddi
 
 form{display:flex;flex-direction:column;gap:11px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row.is-single{grid-template-columns:1fr}
 @media (max-width:420px){.form-row{grid-template-columns:1fr}}
 label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
 input,textarea{font:400 15.5px/1.35 var(--text);padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--choc)}
@@ -379,6 +380,17 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
 .pill small{font-size:12px;color:var(--soft);font-weight:400}
 .pill[aria-pressed="true"]{border-color:var(--honey);background:#FFF7EC;box-shadow:inset 0 0 0 1px var(--honey)}
 
+.multi-list{display:flex;flex-direction:column;gap:8px}
+.multi-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.multi-item[data-active="true"]{border-color:var(--honey);background:#FFF7EC;box-shadow:inset 0 0 0 1px var(--honey)}
+.multi-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.multi-name{font:600 14.5px/1.25 var(--text);color:var(--choc)}
+.multi-meta{font:400 12.5px/1.2 var(--text);color:var(--soft)}
+.multi-qty{display:flex;align-items:center;gap:6px;flex:none}
+.multi-qty input{width:68px;padding:7px 8px;text-align:center;font:600 15px/1.2 var(--text);border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--choc)}
+.multi-item[data-active="true"] .multi-qty input{border-color:var(--honey)}
+.multi-qty span{font:500 13.5px/1 var(--text);color:var(--soft)}
+
 .estimate{background:var(--dough-2);border-radius:12px;padding:10px 13px;display:flex;flex-direction:column;gap:2px}
 .estimate b{font:400 20px/1.2 var(--display);color:var(--choc)}
 .estimate small{color:var(--soft);font-size:12.5px}
@@ -386,6 +398,7 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
 .alt-label{margin:2px 0 -4px;font-size:13px;color:var(--soft);text-align:center}
 .alt{display:flex;gap:8px;flex-wrap:wrap}
 .alt .btn{flex:1}
+.alt-hint{margin:2px 0 0;padding:10px 12px;border-radius:11px;background:#FFF7EC;border:1.5px solid var(--honey);color:var(--choc);font-size:13.5px;line-height:1.4;text-align:center}
 
 /* Лайтбокс */
 .lightbox{position:fixed;inset:0;z-index:80;background:rgba(20,12,8,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 16px}

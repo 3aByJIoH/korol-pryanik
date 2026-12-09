@@ -20,7 +20,7 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Prata&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@500&family=Kurale&family=Lobster&family=Golos+Text:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 <header class="top">
@@ -145,11 +145,19 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
         <legend>Рисунок</legend>
         <div data-design-list></div>
       </fieldset>
-      <div class="form-row">
-        <label>Сколько штук
+      <div class="form-row" data-custom-fields hidden>
+        <label>Форма
+          <input type="text" name="custom_shape" placeholder="например, сердце, круг, фигурка">
+        </label>
+        <label>Размер
+          <input type="text" name="custom_size" placeholder="например, 8 см">
+        </label>
+      </div>
+      <div class="form-row" data-qty-row>
+        <label data-qty-label>Сколько штук
           <input type="number" name="qty" min="1" inputmode="numeric" placeholder="например, 20">
         </label>
-        <label>На когда
+        <label data-date-label>На когда
           <input type="date" name="date">
         </label>
       </div>
@@ -161,8 +169,9 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
       </label>
       <div class="estimate" data-estimate hidden></div>
       <button class="btn wa wide" type="submit" data-send-wa>Отправить в WhatsApp</button>
-      <p class="alt-label">Или в другой мессенджер (текст скопируется сам):</p>
+      <p class="alt-label">Или в другой мессенджер (текст скопируется, в чате нажмите «Вставить»):</p>
       <div class="alt" data-alt></div>
+      <p class="alt-hint" data-alt-hint hidden></p>
       <p class="muted small">Сайт ничего не сохраняет, заявка уходит сообщением из вашего мессенджера.</p>
     </form>
   </div>
@@ -197,7 +206,7 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
   <div class="cookie-btns"><button class="btn btn-sm" type="button" data-cookie-yes>Принять</button><button class="cookie-no" type="button" data-cookie-no>Отказаться</button></div>
 </div>
 
-<script src="data.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="data.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
