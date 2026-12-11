@@ -87,7 +87,7 @@ main>section{max-width:1100px;margin:0 auto;padding:44px 18px}
 }
 
 /* Полоса доверия (4 факта) — светлая кремовая подложка с белыми плашками (без тёмных пятен) */
-main>section.trust{padding-top:6px;padding-bottom:32px}
+main>section.trust{padding-top:6px;padding-bottom:24px}
 .trust-list{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
   background:var(--dough-2);border:1px solid var(--dough);border-radius:20px}
 .trust-list li{display:flex;flex-direction:column;gap:3px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
@@ -102,6 +102,43 @@ main>section.trust{padding-top:6px;padding-bottom:32px}
   .trust-list li{padding:10px 8px}
   .trust-list b{font-size:14px}
   .trust-list span{font-size:12px}
+}
+
+/* Сезонная автокарусель-витрина перед каталогом */
+main>section.showcase{padding-top:0;padding-bottom:28px}
+.sc-box{position:relative;background:#F3F8F5;border:1px solid #CFE0D8;border-radius:22px;overflow:hidden}
+.sc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sc-track::-webkit-scrollbar{display:none}
+.sc-slide{flex:0 0 100%;min-width:100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(260px,410px) 1fr;gap:28px;align-items:center;padding:16px 56px 38px 56px}
+.sc-pic{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--dough-2);cursor:zoom-in}
+.sc-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-info{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.sc-badge{display:inline-block;padding:4px 11px;border-radius:999px;background:#1F3B32;color:#F3D497;font:600 11.5px/1.2 var(--text);letter-spacing:.03em;text-transform:uppercase}
+.sc-info h3{font-size:clamp(24px,3.2vw,34px);line-height:1.1;color:var(--choc)}
+.sc-sub{margin:0;color:#365147;font-size:15.5px;line-height:1.45;max-width:40ch}
+.sc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:4px}
+.sc-price{font:400 24px/1.1 var(--display);color:#1F3B32;white-space:nowrap}
+.sc-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border:1px solid #CFE0D8;border-radius:50%;
+  background:rgba(255,252,248,.92);color:var(--choc);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 3px 10px rgba(31,59,50,.12);transition:background-color .15s,transform .12s}
+.sc-nav:hover{background:#fff}
+.sc-prev{left:12px}
+.sc-next{right:12px}
+.sc-dots{position:absolute;left:0;right:0;bottom:12px;z-index:2;display:flex;justify-content:center;gap:6px;padding:0 16px}
+.sc-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(31,59,50,.24);cursor:pointer;transition:width .22s var(--ease),background-color .22s}
+.sc-dot[aria-selected="true"]{width:24px;background:#1F3B32}
+@media (max-width:760px){
+  main>section.showcase{padding-bottom:22px}
+  .sc-slide{grid-template-columns:1fr;gap:12px;padding:12px 12px 34px;text-align:center}
+  .sc-pic{aspect-ratio:4/3;border-radius:14px}
+  .sc-info{align-items:center;gap:6px}
+  .sc-info h3{font-size:24px}
+  .sc-sub{font-size:14px}
+  .sc-foot{justify-content:center;gap:10px}
+  .sc-price{font-size:21px}
+  .sc-nav{top:34%;width:32px;height:32px;font-size:20px}
+  .sc-prev{left:8px}
+  .sc-next{right:8px}
 }
 
 /* Каталог: компактные плитки категорий (ровно 8 штук = 4x2 / 2x4) */
@@ -337,7 +374,7 @@ main>section.terms{max-width:none;background:var(--dough-2);padding-left:0;paddi
 
 /* Компактная модалка заказа */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(36,20,12,.48);display:flex;align-items:flex-end;justify-content:center}
-.sheet{position:relative;background:var(--icing);width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 14px}
+.sheet{position:relative;background:var(--icing);width:100%;max-width:520px;max-height:94vh;overflow:auto;overflow-anchor:none;border-radius:22px 22px 0 0;padding:16px 16px 14px}
 @media (min-width:600px){.modal{align-items:center}.sheet{border-radius:22px;padding:20px 22px 18px}}
 .m-head{display:flex;align-items:center;gap:12px;margin-bottom:11px;padding-right:36px}
 .m-thumb{position:relative;flex:none;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--dough-2);cursor:zoom-in;border:1px solid var(--line)}

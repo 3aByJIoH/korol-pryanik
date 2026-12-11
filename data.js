@@ -47,6 +47,21 @@ window.SITE = {
   // Скриншоты отзывов (положить файлы в img/reviews/ и вписать пути сюда - раздел появится сам).
   reviews: [],
 
+  // Сезонная витрина с автоперелистыванием (как окно-карусель на маркетплейсах).
+  // Перед новым сезоном достаточно поменять фото в slides. Если очистить slides: [] - блок скроется сам.
+  showcase: {
+    badge: "Новогодняя витрина",
+    autoMs: 4000,
+    slides: [
+      { img: "img/ny/nabory-1.jpg", title: "Набор «Зима»", sub: "Подарочный набор в коробке 20×20 см, цвета под ваш вкус", price: "1 000 ₽", occ: "ny", subcat: "nabory" },
+      { img: "img/ny/nabory-2.jpg", title: "Набор мини-пряников (9 шт)", sub: "Коробка 15 см, готовый новогодний подарок", price: "800 ₽", occ: "ny", subcat: "nabory" },
+      { img: "img/ny/rospis-2.jpg", title: "Новогодняя роспись", sub: "Ручная роспись, пряник 10 см", price: "300 ₽", occ: "ny", subcat: "rospis" },
+      { img: "img/ny/otkrytki-2.jpg", title: "Пряник-открытка", sub: "Большой выбор иллюстраций, подборку пришлю в чате", price: "от 140 ₽", occ: "ny", subcat: "otkrytki" },
+      { img: "img/ny/corp-1.jpg", title: "Корпоративные с логотипом", sub: "Индивидуальный дизайн для коллег и партнёров", price: "от 130 ₽", occ: "ny", subcat: "corp" },
+      { img: "img/ny/samorospis-1.jpg", title: "Набор для саморосписи", sub: "Пряники, глазурь и посыпки в коробочке", price: "от 500 ₽", occ: "ny", subcat: "samorospis" }
+    ]
+  },
+
   // Оформление (демо): только цветовая гамма, тексты и фото не меняются.
   themes: [
     { id: "classic", name: "Классика" },
@@ -277,7 +292,7 @@ window.SITE = {
           shapes: [{ name: "Лист", sizes: [{ s: "Сахарная бумага", p: 350 }, { s: "Шокотрансферная бумага", p: 400 }] }] },
         { id: "ex-lollies", title: "Леденцы", unit: "за штуку", noMin: true, noOptions: true, noDesign: true, sizeLabel: "Для чего", notePlaceholder: "цвета",
           desc: "Прозрачные и цветные леденцы из изомальта на палочке. Размер 5 см.",
-          shape: "circle",
+          imgs: ["img/works/lollies-1.jpg", "img/works/lollies-2.jpg"],
           shapes: [{ name: "Леденец", sizes: [{ s: "Для торта", p: 70 }, { s: "Презент", p: 70 }] }] },
         { id: "ex-lollies-pic", title: "Леденцы с картинкой", unit: "за штуку", noMin: true, noOptions: true, designMode: "illustration", sizeLabel: "Для чего", notePlaceholder: "цвета",
           desc: "Леденцы из изомальта на палочке с вашим изображением. Размер 5 см.",

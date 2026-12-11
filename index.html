@@ -20,7 +20,7 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Prata&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@500&family=Kurale&family=Lobster&family=Golos+Text:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <header class="top">
@@ -57,6 +57,15 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
       <li><b>От&nbsp;1&nbsp;набора до&nbsp;1&nbsp;000&nbsp;шт</b><span>под ваш повод и&nbsp;дату</span></li>
       <li><b>Чек или договор&nbsp;ИП</b><span>для частных и&nbsp;компаний</span></li>
     </ul>
+  </section>
+
+  <section class="showcase" data-showcase-sec aria-label="Сезонная витрина работ" hidden>
+    <div class="sc-box" data-sc-box>
+      <div class="sc-track" data-sc-track></div>
+      <button type="button" class="sc-nav sc-prev" data-sc-dir="-1" aria-label="Предыдущий слайд">‹</button>
+      <button type="button" class="sc-nav sc-next" data-sc-dir="1" aria-label="Следующий слайд">›</button>
+      <div class="sc-dots" data-sc-dots role="tablist" aria-label="Слайды витрины"></div>
+    </div>
   </section>
 
   <section id="works" class="works">
@@ -206,7 +215,7 @@ try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorag
   <div class="cookie-btns"><button class="btn btn-sm" type="button" data-cookie-yes>Принять</button><button class="cookie-no" type="button" data-cookie-no>Отказаться</button></div>
 </div>
 
-<script src="data.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="data.js?v=33"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

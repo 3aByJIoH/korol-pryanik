@@ -271,9 +271,9 @@
     bindCarousels(grid);
   }
 
-  function show(id) {
+  function show(id, subId) {
     current = activeOccasions.find((o) => o.id === id) || activeOccasions[0];
-    currentSub = current.defaultSub || "all";
+    currentSub = subId || current.defaultSub || "all";
     $$(".chip", chips).forEach((c) => c.setAttribute("aria-selected", c.dataset.id === current.id));
     $("[data-occ-lead]").textContent = current.lead;
     $("[data-occ-from]").textContent = current.from;
@@ -334,6 +334,94 @@
   if (ownBtn) ownBtn.onclick = () => (S.custom ? writeCustom() : open(null));
   if (extrasEl) extrasEl.addEventListener("click", (e) => { const b = e.target.closest("[data-extra]"); if (b) open(null, S.extras[+b.dataset.extra].t, false); });
   show(current.id);
+
+  // ---------- Сезонная автокарусель-витрина ----------
+  (function initShowcase() {
+    const cfgSc = S.showcase;
+    const slides = (cfgSc && cfgSc.slides) || [];
+    const sec = $("[data-showcase-sec]");
+    if (!sec || !slides.length) return;
+    sec.hidden = false;
+    const box = $("[data-sc-box]", sec), track = $("[data-sc-track]", sec), dotsWrap = $("[data-sc-dots]", sec);
+    const badge = cfgSc.badge || "Сезонная витрина";
+    const allImgs = slides.map((s) => s.img);
+
+    track.innerHTML = slides.map((s, i) => `
+      <div class="sc-slide">
+        <div class="sc-pic" data-sc-zoom="${i}">
+          <img src="${s.img}" alt="${s.title}"${i === 0 ? "" : ' loading="lazy"'}>
+          <span class="zoom-badge" aria-hidden="true">🔍</span>
+        </div>
+        <div class="sc-info">
+          <span class="sc-badge">${s.badge || badge}</span>
+          <h3>${s.title}</h3>
+          ${s.sub ? `<p class="sc-sub">${s.sub}</p>` : ""}
+          <div class="sc-foot">
+            ${s.price ? `<span class="sc-price">${s.price}</span>` : ""}
+            ${s.occ ? `<button type="button" class="btn btn-sm" data-sc-go="${i}">Смотреть в каталоге</button>` : ""}
+          </div>
+        </div>
+      </div>`).join("");
+
+    dotsWrap.innerHTML = slides.map((s, i) =>
+      `<button type="button" class="sc-dot" data-sc-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="Слайд ${i + 1}: ${s.title}"></button>`
+    ).join("");
+
+    const dots = $$("[data-sc-dot]", dotsWrap);
+    let idx = 0, timer = null, scrollT = null, paused = false;
+    const autoMs = Math.max(2000, +cfgSc.autoMs || 4000);
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function mark(i) {
+      idx = ((i % slides.length) + slides.length) % slides.length;
+      dots.forEach((d, k) => d.setAttribute("aria-selected", String(k === idx)));
+    }
+    function go(i) {
+      mark(i);
+      track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" });
+    }
+    function stop() { clearInterval(timer); timer = null; }
+    function start() {
+      stop();
+      if (reduced || slides.length < 2 || paused || document.hidden) return;
+      timer = setInterval(() => go(idx + 1), autoMs);
+    }
+
+    box.addEventListener("click", (e) => {
+      const dir = e.target.closest("[data-sc-dir]");
+      if (dir) { go(idx + (+dir.dataset.scDir)); start(); return; }
+      const dot = e.target.closest("[data-sc-dot]");
+      if (dot) { go(+dot.dataset.scDot); start(); return; }
+      const zm = e.target.closest("[data-sc-zoom]");
+      if (zm) { openLightbox(allImgs, badge, +zm.dataset.scZoom); return; }
+      const btn = e.target.closest("[data-sc-go]");
+      if (btn) {
+        const s = slides[+btn.dataset.scGo];
+        if (s && s.occ) {
+          show(s.occ, s.subcat);
+          goal("showcase_go_" + s.occ);
+          const target = $(".occ-bar") || $("#works");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+
+    track.addEventListener("scroll", () => {
+      clearTimeout(scrollT);
+      scrollT = setTimeout(() => {
+        const w = track.clientWidth || 1;
+        mark(Math.round(track.scrollLeft / w));
+      }, 60);
+    }, { passive: true });
+
+    box.addEventListener("mouseenter", () => { paused = true; stop(); });
+    box.addEventListener("mouseleave", () => { paused = false; start(); });
+    box.addEventListener("touchstart", () => { paused = true; stop(); }, { passive: true });
+    box.addEventListener("touchend", () => { paused = false; start(); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else start(); });
+
+    start();
+  })();
 
   // ---------- Варианты оформления (показываются только по ?demo=1) ----------
   const isDemo = new URLSearchParams(location.search).get("demo") === "1";
@@ -490,6 +578,12 @@
       : ((isBase && w.qtyLabel) || (isBase && w.unit === "за набор" ? "Сколько наборов" : mk ? "Сколько человек" : "Сколько штук"));
     if (modal.hidden) pushOverlay("modal");
     modal.hidden = false; document.body.style.overflow = "hidden";
+    const sheet = $(".sheet", modal);
+    const resetScroll = () => { modal.scrollTop = 0; if (sheet) sheet.scrollTop = 0; };
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    resetScroll();
+    requestAnimationFrame(resetScroll);
+    setTimeout(resetScroll, 60);
     goal("want_open");
   }
 
