@@ -22,7 +22,7 @@ jobs:
       - name: Боевая сборка (без noindex и тестового лендинга)
         run: |
           mkdir -p _out
-          cp -r img index.html politika.html style.css app.js data.js robots.txt sitemap.xml .htaccess _out/
+          cp -r img index.html politika.html style.css app.js data.js robots.txt sitemap.xml favicon.ico google06cf44b505777f1c.html .htaccess _out/
           sed -i '/<meta name="robots" content="noindex,nofollow">/d' _out/index.html
           ! grep -q noindex _out/index.html
           sed -i "s#<lastmod>[0-9-]*</lastmod>#<lastmod>$(date +%F)</lastmod>#g" _out/sitemap.xml
